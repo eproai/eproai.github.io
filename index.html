@@ -1,33 +1,3935 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- 1. Change your browser tab title here -->
-  <title>Service Portal - Online</title>
-
-  <!-- Option B: Or upload a 'logo.png' file to your repo, delete Option A, and uncomment below -->
-  <link rel="icon" type="image/png" href="https://i.imgur.com/4vMx6Gx.jpeg"> -->
-  <title>Login</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>epro — Online Service & Booking Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
+    :root {
+      --navy-dark: #0a192f;
+      --navy-mid: #112240;
+      --navy-hover: #1d3557;
+      --accent-blue: #1a73e8;
+      --accent-blue-dark: #1557b0;
+      --bg-page: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-main: #202124;
+      --text-muted: #5f6368;
+      --border-color: #dadce0;
+      --sidebar-width: 260px;
     }
-    iframe {
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ========== LEFT SIDEBAR (DARK BLUE) ========== */
+    .left-sidebar {
+      width: var(--sidebar-width);
+      background: var(--navy-dark);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       position: fixed;
       top: 0;
       left: 0;
+      bottom: 0;
+      z-index: 1000;
+      transition: transform 0.25s ease;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.18);
+    }
+
+    .sidebar-brand {
+      padding: 24px 18px 18px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .circular-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a73e8, #00c6ff);
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      border: 3px solid rgba(255,255,255,0.28);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      text-transform: lowercase;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: #a8b2d1;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .sidebar-menu-group {
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .left-nav-btn {
       width: 100%;
-      height: 100%;
+      background: transparent;
       border: none;
+      color: #ccd6f6;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .left-nav-btn:hover {
+      background: var(--navy-hover);
+      color: #ffffff;
+    }
+
+    .left-nav-btn.active-nav {
+      background: var(--accent-blue);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .nav-pill-count {
+      background: #e53935;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .sidebar-footer {
+      padding: 14px 12px 18px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: rgba(217, 48, 37, 0.16);
+      border: 1px solid rgba(217, 48, 37, 0.45);
+      color: #ff8a80;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s;
+    }
+
+    .logout-btn:hover {
+      background: #d93025;
+      color: #ffffff;
+    }
+
+    /* ========== MOBILE TOPBAR ========== */
+    .mobile-topbar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: var(--navy-dark);
+      color: #ffffff;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 950;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+
+    .mobile-menu-toggle {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #ffffff;
+      font-size: 20px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 990;
+    }
+
+    .sidebar-overlay.open { display: block; }
+
+    /* ========== MAIN CONTENT AREA ========== */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      padding: 28px 32px;
+      max-width: calc(100% - var(--sidebar-width));
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .page-header h1, .page-header h2 {
+      margin: 0;
+      color: var(--navy-dark);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border: 1px solid #e6e9ef;
+      margin-bottom: 20px;
+    }
+
+    /* ========== HERO & FEATURE GRIDS ========== */
+    .hero-box {
+      background: linear-gradient(135deg, var(--navy-dark), #1d3557);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 36px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 20px rgba(10,25,47,0.16);
+    }
+
+    .hero-box h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+    }
+
+    .hero-box p {
+      margin: 0 0 20px;
+      color: #d6e0f5;
+      max-width: 640px;
+      line-height: 1.6;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .service-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .service-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+
+    .service-card .price {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-bottom: 10px;
+    }
+
+    /* ========== KPI STATS ========== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      border: 1px solid #e6e9ef;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-top: 6px;
+    }
+
+    /* ========== FORMS & INPUTS ========== */
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    .req-star { color: #d93025; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      font-family: inherit;
+      background: #ffffff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.14);
+    }
+
+    .password-wrapper {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .password-wrapper input {
+      margin-bottom: 0;
+      padding-right: 40px;
+    }
+
+    /* Borderless eye icon button */
+    .eye-toggle-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #5f6368;
+    }
+
+    .eye-toggle-btn:hover { color: #0a192f; }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    /* ========== BUTTONS ========== */
+    .btn {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--accent-blue-dark); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-sm { padding: 8px 14px; font-size: 13.5px; }
+    .btn-xs { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    .btn-success { background: #188038; }
+    .btn-success:hover:not(:disabled) { background: #13692d; }
+
+    .btn-warning { background: #e37400; color: #ffffff; }
+    .btn-warning:hover:not(:disabled) { background: #c56200; }
+
+    .btn-danger { background: #d93025; }
+    .btn-danger:hover:not(:disabled) { background: #b3261e; }
+
+    .btn-secondary { background: #5f6368; }
+    .btn-secondary:hover:not(:disabled) { background: #494c50; }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy-dark);
+      border: 1px solid #cbd5e1;
+    }
+    .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+
+    /* ========== TABLES ========== */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--navy-dark);
+      text-align: left;
+      padding: 11px 12px;
+      font-weight: 700;
+      border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #edf2f7;
+      vertical-align: top;
+    }
+
+    tr:hover td { background: #fafbfd; }
+
+    /* ========== BADGES & PILLS ========== */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-pending { background: #fef7e0; color: #b06000; border: 1px solid #fde293; }
+    .badge-completed { background: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+    .badge-cancelled { background: #fce8e6; color: #c5221f; border: 1px solid #f6aea9; }
+    .badge-notified { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; margin-top: 4px; }
+    .badge-doc { background: #e8f0fe; color: #1967d2; border: 1px solid #d2e3fc; }
+    .badge-correction { background: #f3e8fd; color: #7627bb; border: 1px solid #e9d2fd; }
+    .badge-standard { background: #f1f3f4; color: #3c4043; border: 1px solid #dadce0; }
+    .badge-super-admin { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-admin { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .badge-locked { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+    .badge-new { background: #d93025; color: #ffffff; }
+
+    .doc-count-tag {
+      background: rgba(0,0,0,0.12);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-left: 3px;
+    }
+
+    .cell-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .comment-bubble {
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .user-comment { background: #f1f5f9; color: #1e293b; border-left: 3px solid #64748b; }
+    .admin-comment { background: #ecfdf5; color: #065f46; border-left: 3px solid #10b981; }
+
+    .doc-link-pill {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #1967d2;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      margin: 2px 4px 2px 0;
+    }
+
+    .doc-link-pill.corrected {
+      background: #e6f4ea;
+      color: #137333;
+    }
+
+    /* ========== FILE UPLOAD LIST ========== */
+    .selected-files-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+    }
+
+    .selected-file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .remove-file-btn {
+      background: transparent;
+      border: none;
+      color: #d93025;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    /* ========== USER ALERT BANNER & ADMIN CHAT ========== */
+    .user-alert-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .user-alert-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #fde68a;
+      flex-wrap: wrap;
+    }
+    .user-alert-item:last-child { border-bottom: none; }
+
+    .admin-msg-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+    .admin-msg-card.unread {
+      border-left: 4px solid #1a73e8;
+      background: #f8fbff;
+    }
+    .admin-msg-card.sent-by-me {
+      border-left: 4px solid #188038;
+    }
+    .admin-msg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .admin-msg-body {
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: #202124;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    /* ========== DUTY TOGGLE PILLS ========== */
+    .duty-level-tag {
+      display: block;
+      font-size: 11.5px;
+      color: #5f6368;
+      margin-bottom: 5px;
+    }
+    .duty-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .duty-toggle-pill {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .duty-toggle-pill.active-duty {
+      background: #e6f4ea;
+      color: #137333;
+      border-color: #a8dab5;
+    }
+    .duty-toggle-pill.inactive-duty {
+      background: #f1f3f4;
+      color: #5f6368;
+      border-color: #dadce0;
+    }
+
+    /* ========== AUTH TABS ========== */
+    .auth-tabs {
+      display: flex;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .auth-tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #5f6368;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+    .auth-tab-btn.active {
+      color: var(--accent-blue);
+      border-bottom-color: var(--accent-blue);
+    }
+
+    /* ========== MODALS ========== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 25, 47, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-box.wide-modal { max-width: 560px; }
+
+    .modal-icon {
+      font-size: 36px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      margin: 0 0 10px;
+      font-size: 19px;
+      color: var(--navy-dark);
+      text-align: center;
+    }
+
+    .modal-message {
+      font-size: 14px;
+      color: #3c4043;
+      line-height: 1.5;
+      text-align: center;
+      margin: 0 0 18px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .modal-doc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+
+    .modal-doc-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .modal-doc-open-btn {
+      background: var(--accent-blue);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .modal-doc-open-btn.corrected { background: #188038; }
+
+    @media (max-width: 860px) {
+      .mobile-topbar { display: flex; }
+      .left-sidebar { transform: translateX(-100%); }
+      .left-sidebar.open { transform: translateX(0); }
+      .main-content {
+        margin-left: 0;
+        max-width: 100%;
+        padding: 74px 16px 28px;
+      }
     }
   </style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbzfjWG65vK2_-SUW7M9kEJ6oxVQ6sTLFgKvnHT8eXkOMP5cVRLM9HcqjKA3H7-aqTU-Rw/exec" allow="geolocation; microphone; camera"></iframe>
+
+  <!-- MOBILE TOPBAR -->
+  <div class="mobile-topbar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div style="width:32px; height:32px; border-radius:50%; background:#1a73e8; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;">epro</div>
+      <strong>Service Portal</strong>
+    </div>
+    <button type="button" class="mobile-menu-toggle" onclick="toggleMobileSidebar()">☰</button>
+  </div>
+
+  <div id="sidebar-overlay" class="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
+  <!-- LEFT NAVIGATION SIDEBAR -->
+  <aside id="left-sidebar" class="left-sidebar">
+    <div>
+      <div class="sidebar-brand">
+        <div class="circular-logo">epro</div>
+        <h2 class="brand-title">Service Portal</h2>
+        <div id="sidebar-role-subtitle" class="brand-subtitle">Online Service & Booking</div>
+      </div>
+
+      <!-- GUEST MENU -->
+      <nav id="menu-guest" class="sidebar-menu-group">
+        <button type="button" id="nav-home-btn" class="left-nav-btn active-nav" onclick="navigateTo('home')">🏠 Home</button>
+        <button type="button" id="nav-services-btn" class="left-nav-btn" onclick="navigateTo('services')">🛠️ Services</button>
+        <button type="button" id="nav-about-btn" class="left-nav-btn" onclick="navigateTo('about')">ℹ️ About Us</button>
+        <button type="button" id="nav-contact-btn" class="left-nav-btn" onclick="navigateTo('contact')">📞 Contact</button>
+        <button type="button" id="nav-auth-btn" class="left-nav-btn" onclick="openAuthView('login')">🔐 Login / Register</button>
+      </nav>
+
+      <!-- CUSTOMER USER MENU -->
+      <nav id="menu-user" class="sidebar-menu-group hidden">
+        <button type="button" id="nav-user-services-btn" class="left-nav-btn" onclick="navigateTo('services')">🛠️ Browse Services</button>
+        <button type="button" id="nav-user-book-btn" class="left-nav-btn" onclick="navigateTo('book')">📝 Book a Service</button>
+        <button type="button" id="nav-user-dash-btn" class="left-nav-btn" onclick="navigateTo('user-dashboard')">
+          <span>📋 My Bookings</span>
+          <span id="sidebar-user-notif-badge" class="nav-pill-count hidden">0</span>
+        </button>
+        <button type="button" id="nav-user-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">🔑 Change Password</button>
+      </nav>
+
+      <!-- ADMIN MENU -->
+      <nav id="menu-admin" class="sidebar-menu-group hidden">
+        <button type="button" id="nav-admin-orders-btn" class="left-nav-btn" onclick="navigateTo('admin-orders')">📦 Customer Orders</button>
+        <button type="button" id="nav-admin-messages-btn" class="left-nav-btn" onclick="navigateTo('admin-messages')">
+          <span>💬 Admin Messages</span>
+          <span id="sidebar-admin-msg-badge" class="nav-pill-count hidden">0</span>
+        </button>
+        <button type="button" id="nav-admin-services-btn" class="left-nav-btn" onclick="navigateTo('admin-services')">
+          <span>🛠️ Manage Services</span>
+          <span id="sidebar-admin-srv-badge" class="nav-pill-count hidden">0</span>
+        </button>
+        <div id="nav-item-manage-users" class="hidden">
+          <button type="button" id="nav-admin-users-btn" class="left-nav-btn" onclick="navigateTo('admin-users')">👥 Manage Users</button>
+        </div>
+        <button type="button" id="nav-admin-admins-btn" class="left-nav-btn" onclick="navigateTo('admin-admins')">🛡️ Manage Admins</button>
+        <button type="button" id="nav-admin-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">🔑 Change Password</button>
+      </nav>
+    </div>
+
+    <div id="sidebar-logout-footer" class="sidebar-footer hidden">
+      <button type="button" class="logout-btn" onclick="confirmLogout()">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ================= HOME VIEW ================= -->
+    <section id="view-home">
+      <div class="hero-box">
+        <h1>Fast, Reliable Digital &amp; Document Services</h1>
+        <p>Book professional services online, upload required documents securely, track progress in real time, and download completed files directly from your dashboard.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" class="btn" onclick="navigateTo('services')">Explore Services</button>
+          <button type="button" class="btn btn-outline" onclick="openAuthView('login')">Login / Register</button>
+        </div>
+      </div>
+
+      <div class="page-header">
+        <h2>Featured Services</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('services')">View All Services →</button>
+      </div>
+      <div id="home-featured-services" class="services-grid"></div>
+    </section>
+
+    <!-- ================= ABOUT VIEW ================= -->
+    <section id="view-about" class="hidden">
+      <div class="page-header">
+        <h2>About Us</h2>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Streamlined Service Delivery</h3>
+        <p style="line-height:1.6; color:#3c4043;">
+          Our platform connects clients directly with dedicated specialists for standard consultations, document processing, and professional document corrections. Every order is tracked from submission to completion with transparent status updates and instant file delivery.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= SERVICES CATALOG VIEW ================= -->
+    <section id="view-services" class="hidden">
+      <div class="page-header">
+        <div>
+          <h2>Available Services</h2>
+          <small id="services-subtitle" style="color:#5f6368;">Browse available services</small>
+        </div>
+        <button type="button" id="services-header-action-btn" class="btn btn-sm" onclick="openAuthView('login')">Login / Register to Book</button>
+      </div>
+      <div id="services-catalog-grid" class="services-grid"></div>
+    </section>
+
+    <!-- ================= BOOK A SERVICE VIEW ================= -->
+    <section id="view-book" class="hidden">
+      <div class="page-header">
+        <h2>Book a Service</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('services')">← Back to Services</button>
+      </div>
+
+      <div class="card" style="max-width:640px;">
+        <form id="booking-form" onsubmit="confirmBookingSubmit(event)">
+          <label>Select Service <span class="req-star">*</span></label>
+          <select id="book-service" onchange="onDropdownServiceChange()" required></select>
+
+          <div class="form-grid-2">
+            <div>
+              <label>Full Name <span class="req-star">*</span></label>
+              <input type="text" id="book-name" placeholder="Your full name" required />
+            </div>
+            <div>
+              <label>Email Address <span class="req-star">*</span></label>
+              <input type="email" id="book-email" readonly style="background:#f1f5f9;" required />
+            </div>
+          </div>
+
+          <label>Phone Number</label>
+          <input type="tel" id="book-phone" placeholder="e.g. +255 7XX XXX XXX" />
+
+          <div id="book-docs-wrapper" class="hidden" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-bottom:14px;">
+            <label>Attach Required Document(s) <span class="req-star">*</span></label>
+            <p id="book-docs-helper-text" style="font-size:12.5px; color:#475569; margin:0 0 10px;"></p>
+            <input type="file" id="book-files-input" multiple onchange="handleUserFilesSelected(event)" />
+            <ul id="user-selected-files-list" class="selected-files-list"></ul>
+
+            <label>Additional Instructions / Comments</label>
+            <textarea id="book-user-comments" rows="3" placeholder="Add notes or instructions for the administrator..."></textarea>
+          </div>
+
+          <button type="submit" id="book-btn" class="btn">Save &amp; Confirm Booking</button>
+          <p id="booking-msg" style="margin-top:12px; font-weight:600;"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT VIEW ================= -->
+    <section id="view-contact" class="hidden">
+      <div class="page-header">
+        <h2>Contact Us</h2>
+      </div>
+      <div class="card" style="max-width:600px;">
+        <p style="margin-top:0; line-height:1.6;">Need help with a booking or account access? Reach out to our support team or log in to check updates under <strong>My Bookings</strong>.</p>
+        <p><strong>Support Hours:</strong> Monday – Saturday, 8:00 AM – 6:00 PM</p>
+      </div>
+    </section>
+
+    <!-- ================= LOGIN / REGISTER VIEW ================= -->
+    <section id="auth-view" class="hidden">
+      <div class="card" style="max-width:440px; margin:20px auto;">
+        <div class="auth-tabs">
+          <button type="button" id="tab-login-btn" class="auth-tab-btn active" onclick="switchAuthTab('login')">Login</button>
+          <button type="button" id="tab-register-btn" class="auth-tab-btn" onclick="switchAuthTab('register')">Register</button>
+        </div>
+
+        <!-- LOGIN TAB -->
+        <div id="login-tab-panel">
+          <form id="login-form" onsubmit="handleLogin(event)">
+            <label>Email Address <span class="req-star">*</span></label>
+            <input type="email" id="login-email" placeholder="you@example.com" required />
+
+            <label>Password <span class="req-star">*</span></label>
+            <div class="password-wrapper">
+              <input type="password" id="login-pass" placeholder="Enter your password" required />
+              <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('login-pass')" title="Show/Hide Password">👁️</button>
+            </div>
+
+            <div style="text-align:right; margin-bottom:14px;">
+              <a href="javascript:void(0)" onclick="openForgotModal()" style="font-size:13px; color:#1a73e8; text-decoration:none;">Forgot Password?</a>
+            </div>
+
+            <button type="submit" id="login-btn" class="btn" style="width:100%;">Login</button>
+            <p id="login-err" style="color:#d93025; font-size:13.5px; margin-top:10px; text-align:center;"></p>
+          </form>
+        </div>
+
+        <!-- REGISTER TAB -->
+        <div id="register-tab-panel" class="hidden">
+          <form id="register-form" onsubmit="handleRegister(event)">
+            <label>Full Name <span class="req-star">*</span></label>
+            <input type="text" id="reg-name" placeholder="Enter your full name" required />
+
+            <label>Email Address <span class="req-star">*</span></label>
+            <input type="email" id="reg-email" placeholder="you@example.com" required />
+
+            <label>Password <span class="req-star">*</span></label>
+            <div class="password-wrapper">
+              <input type="password" id="reg-pass" placeholder="Minimum 4 characters" minlength="4" required />
+              <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('reg-pass')" title="Show/Hide Password">👁️</button>
+            </div>
+
+            <label>Confirm Password <span class="req-star">*</span></label>
+            <div class="password-wrapper">
+              <input type="password" id="reg-pass-confirm" placeholder="Re-enter password" minlength="4" required />
+              <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('reg-pass-confirm')" title="Show/Hide Password">👁️</button>
+            </div>
+
+            <button type="submit" id="register-btn" class="btn btn-success" style="width:100%;">Register Account</button>
+            <p id="register-msg" style="font-size:13.5px; margin-top:10px; text-align:center;"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CHANGE PASSWORD VIEW ================= -->
+    <section id="view-change-password" class="hidden">
+      <div class="page-header">
+        <h2>Change Password</h2>
+      </div>
+      <div class="card" style="max-width:460px;">
+        <p id="change-pass-account-info" style="font-size:13.5px; color:#5f6368; margin-top:0;"></p>
+        <form id="change-password-form" onsubmit="confirmChangeAccountPassword(event)">
+          <label>Current Password <span class="req-star">*</span></label>
+          <div class="password-wrapper">
+            <input type="password" id="cp-current-pass" required />
+            <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('cp-current-pass')">👁️</button>
+          </div>
+
+          <label>New Password <span class="req-star">*</span></label>
+          <div class="password-wrapper">
+            <input type="password" id="cp-new-pass" minlength="4" required />
+            <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('cp-new-pass')">👁️</button>
+          </div>
+
+          <label>Confirm New Password <span class="req-star">*</span></label>
+          <div class="password-wrapper">
+            <input type="password" id="cp-confirm-pass" minlength="4" required />
+            <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('cp-confirm-pass')">👁️</button>
+          </div>
+
+          <button type="submit" id="cp-submit-btn" class="btn">Save New Password</button>
+          <p id="cp-msg" style="margin-top:10px; font-weight:600;"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= USER DASHBOARD (MY BOOKINGS) ================= -->
+    <section id="user-dashboard-view" class="hidden">
+      <div class="page-header">
+        <div>
+          <h2>My Bookings</h2>
+          <small id="user-display-email" style="color:#5f6368;"></small>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="user-refresh-btn" class="btn btn-outline btn-sm" onclick="refreshUserDashboard(false)">↻ Refresh</button>
+          <button type="button" class="btn btn-sm" onclick="navigateTo('book')">+ New Booking</button>
+        </div>
+      </div>
+
+      <div id="user-notifications-banner" class="user-alert-banner hidden">
+        <strong style="color:#92400e; display:block; margin-bottom:6px;">🔔 Active Payment / Action Notices</strong>
+        <div id="user-notifications-list"></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Bookings</div>
+          <div id="user-stat-total" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending</div>
+          <div id="user-stat-pending" class="kpi-value" style="color:#b06000;">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Completed</div>
+          <div id="user-stat-completed" class="kpi-value" style="color:#188038;">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Service</th>
+                <th>Price</th>
+                <th>My Docs &amp; Notes</th>
+                <th>Admin Notice / Corrected Docs</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="user-orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ADMIN DASHBOARD VIEW ================= -->
+    <section id="admin-view" class="hidden">
+      <div class="page-header">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h2 id="admin-section-title">Customer Orders</h2>
+            <span id="admin-role-badge-header"></span>
+          </div>
+          <div style="margin-top:4px;">
+            <small style="color:#5f6368;">Signed in as <strong id="admin-display-name"></strong></small>
+          </div>
+          <div id="admin-assigned-duties-header" style="margin-top:6px;"></div>
+        </div>
+        <button type="button" id="refresh-btn" class="btn btn-outline btn-sm" onclick="refreshAdminData(false)">↻ Refresh</button>
+      </div>
+
+      <!-- KPI CARDS (ORDERS TAB) -->
+      <div id="admin-kpi-grid" class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Orders</div>
+          <div id="stat-total" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending Orders</div>
+          <div id="stat-pending" class="kpi-value" style="color:#b06000;">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Completed Orders</div>
+          <div id="stat-completed" class="kpi-value" style="color:#188038;">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Completed Revenue</div>
+          <div id="stat-rev" class="kpi-value" style="color:#1a73e8;">TZS 0</div>
+        </div>
+      </div>
+
+      <!-- TAB 1: ORDERS -->
+      <div id="dash-tab-orders" class="card">
+        <div class="form-grid-2" style="margin-bottom:12px;">
+          <input type="text" id="order-search" placeholder="Search by Order ID, Customer, Email, Phone, or Service..." oninput="filterOrders()" style="margin-bottom:0;" />
+          <select id="order-status-filter" onchange="filterOrders()" style="margin-bottom:0;">
+            <option value="ALL">All Statuses</option>
+            <option value="Pending">Pending Only</option>
+            <option value="Completed">Completed Only</option>
+            <option value="Cancelled">Cancelled Only</option>
+          </select>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Contact</th>
+                <th>Service &amp; Duty</th>
+                <th>Price</th>
+                <th>Customer Docs</th>
+                <th>Admin Notice / Docs</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: ADMIN MESSAGES -->
+      <div id="dash-tab-messages" class="hidden">
+        <div id="compose-admin-msg-card" class="card">
+          <h3 style="margin-top:0;">Send Internal Admin Message</h3>
+          <form id="send-admin-msg-form" onsubmit="handleSendAdminMessage(event)">
+            <div class="form-grid-2">
+              <div>
+                <label>Recipient <span class="req-star">*</span></label>
+                <select id="admin-msg-recipient" required></select>
+              </div>
+              <div>
+                <label>Subject <span class="req-star">*</span></label>
+                <input type="text" id="admin-msg-subject" placeholder="Enter subject..." required />
+              </div>
+            </div>
+            <label>Message <span class="req-star">*</span></label>
+            <textarea id="admin-msg-body" rows="3" placeholder="Write message to admins..." required></textarea>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn-sm" id="send-admin-msg-btn">📤 Send Message</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+            <h3 style="margin:0;">Admin Message Board</h3>
+            <select id="admin-msg-filter" onchange="renderAdminMessagesList()" style="width:auto; margin:0;">
+              <option value="ALL">All Messages</option>
+              <option value="INBOX">Inbox (Received)</option>
+              <option value="SENT">Sent by Me</option>
+            </select>
+          </div>
+          <div id="admin-messages-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MANAGE SERVICES -->
+      <div id="dash-tab-services" class="hidden">
+        <div id="regular-admin-service-note" class="user-alert-banner hidden">
+          ℹ️ Services added by regular admins are saved as <strong>Pending Approval</strong> until approved by the Super Admin.
+        </div>
+        <div id="super-admin-pending-services-banner" class="user-alert-banner hidden">
+          ⏳ There are services awaiting your <strong>Super Admin Approval</strong> in the table below.
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Add New Service</h3>
+          <form id="add-service-form" onsubmit="confirmAddService(event)">
+            <div class="form-grid-2">
+              <div>
+                <label>Service Name <span class="req-star">*</span></label>
+                <input type="text" id="new-srv-name" placeholder="e.g. Document Proofreading" required />
+              </div>
+              <div>
+                <label>Price (TZS) <span class="req-star">*</span></label>
+                <input type="number" id="new-srv-price" min="0" placeholder="50000" required />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label>Description</label>
+                <input type="text" id="new-srv-desc" placeholder="Short description of the service" />
+              </div>
+              <div>
+                <label>Document Requirement <span class="req-star">*</span></label>
+                <select id="new-srv-doc-mode">
+                  <option value="none">No Documents (Standard Service)</option>
+                  <option value="upload_only">User Uploads Docs (No Correction Needed)</option>
+                  <option value="correction">User Uploads Docs + Needs Correction</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" id="add-srv-btn" class="btn btn-sm">+ Save Service</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">All Services</h3>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Service Name</th>
+                  <th>Description</th>
+                  <th>Price</th>
+                  <th>Document Mode</th>
+                  <th>Approval Status</th>
+                  <th>Added By</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-services-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: MANAGE USERS (SUPER ADMIN ONLY) -->
+      <div id="dash-tab-users" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Registered Users</div>
+            <div id="users-stat-total" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Users</div>
+            <div id="users-stat-active" class="kpi-value" style="color:#188038;">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Suspended Users</div>
+            <div id="users-stat-suspended" class="kpi-value" style="color:#d93025;">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Register New Customer User</h3>
+          <form id="admin-add-user-form" onsubmit="confirmAdminAddUser(event)">
+            <div class="form-grid-2">
+              <div>
+                <label>Full Name <span class="req-star">*</span></label>
+                <input type="text" id="new-user-name" required />
+              </div>
+              <div>
+                <label>Email Address <span class="req-star">*</span></label>
+                <input type="email" id="new-user-email" required />
+              </div>
+              <div>
+                <label>Initial Password <span class="req-star">*</span></label>
+                <div class="password-wrapper">
+                  <input type="password" id="new-user-pass" minlength="4" required />
+                  <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('new-user-pass')">👁️</button>
+                </div>
+              </div>
+            </div>
+            <button type="submit" id="admin-add-user-btn" class="btn btn-sm">+ Create User</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="form-grid-2" style="margin-bottom:12px;">
+            <input type="text" id="user-search-input" placeholder="Search users by name or email..." oninput="renderUsersTable()" style="margin-bottom:0;" />
+            <select id="user-status-filter" onchange="renderUsersTable()" style="margin-bottom:0;">
+              <option value="ALL">All Statuses</option>
+              <option value="Active">Active Only</option>
+              <option value="Suspended">Suspended Only</option>
+            </select>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Full Name</th>
+                  <th>Email</th>
+                  <th>Joined</th>
+                  <th>Orders</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: MANAGE ADMINS -->
+      <div id="dash-tab-admins" class="hidden">
+        <div id="regular-admin-notice-card" class="user-alert-banner hidden">
+          🔒 Only the <strong>Super Admin</strong> can add, edit, suspend, delete, or change duty assignments for administrators.
+        </div>
+
+        <div id="add-admin-card" class="card hidden">
+          <h3 style="margin-top:0;">Register New Administrator</h3>
+          <form id="add-admin-form" onsubmit="confirmAddAdmin(event)">
+            <div class="form-grid-2">
+              <div>
+                <label>Admin Name <span class="req-star">*</span></label>
+                <input type="text" id="new-admin-name" required />
+              </div>
+              <div>
+                <label>Admin Email <span class="req-star">*</span></label>
+                <input type="email" id="new-admin-email" required />
+              </div>
+              <div>
+                <label>Initial Password <span class="req-star">*</span></label>
+                <div class="password-wrapper">
+                  <input type="password" id="new-admin-pass" minlength="4" required />
+                  <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('new-admin-pass')">👁️</button>
+                </div>
+              </div>
+            </div>
+
+            <label>Assigned Order Duties <span class="req-star">*</span></label>
+            <div style="display:flex; flex-wrap:wrap; gap:14px; margin-bottom:14px;">
+              <label style="font-weight:500;"><input type="checkbox" name="new-admin-duty" value="none" checked /> 📋 Service with No Docs</label>
+              <label style="font-weight:500;"><input type="checkbox" name="new-admin-duty" value="upload_only" /> 📄 Service with Docs (No Correction)</label>
+              <label style="font-weight:500;"><input type="checkbox" name="new-admin-duty" value="correction" /> 📝 Service with Docs + Correction</label>
+            </div>
+
+            <button type="submit" id="add-admin-btn" class="btn btn-sm">+ Register Admin</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0; margin-bottom:4px;">Administrators Directory</h3>
+          <p id="admin-delete-permission-note" style="font-size:13px; color:#5f6368; margin-top:0;"></p>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Order Duties</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-admins-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= CONFIRMATION MODAL ================= -->
+  <div id="confirm-modal" class="modal-backdrop hidden" onclick="closeConfirmModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div id="modal-icon" class="modal-icon">❓</div>
+      <h3 id="modal-title" class="modal-title">Confirm</h3>
+      <p id="modal-message" class="modal-message"></p>
+      <div class="modal-buttons">
+        <button type="button" id="modal-yes-btn" class="btn btn-sm" onclick="executeConfirmYes()">Yes</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeConfirmModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MESSAGE ALERT MODAL ================= -->
+  <div id="message-modal" class="modal-backdrop hidden" onclick="closeMessageModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div id="msg-modal-icon" class="modal-icon">ℹ️</div>
+      <h3 id="msg-modal-title" class="modal-title">Notice</h3>
+      <p id="msg-modal-text" class="modal-message"></p>
+      <div class="modal-buttons">
+        <button type="button" class="btn btn-sm" onclick="closeMessageModal()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FORGOT PASSWORD MODAL (NO EMAIL) ================= -->
+  <div id="forgot-modal" class="modal-backdrop hidden" onclick="closeForgotModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-icon">🔑</div>
+      <h3 class="modal-title">Reset Password</h3>
+      <p class="modal-message">
+        Email notifications are disabled. Please contact the <strong>Super Admin</strong> to reset your password, then log in and use <strong>Change Password</strong> in the sidebar.
+      </p>
+      <div class="modal-buttons">
+        <button type="button" class="btn btn-sm" onclick="closeForgotModal()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VIEW NOTICE MODAL ================= -->
+  <div id="view-notice-modal" class="modal-backdrop hidden" onclick="closeViewNoticeModal()">
+    <div class="modal-box wide-modal" onclick="event.stopPropagation()">
+      <h3 class="modal-title">🔔 Payment / Order Notification</h3>
+      <p id="view-notice-meta" style="font-size:12.5px; color:#5f6368; text-align:center; margin-bottom:12px;"></p>
+      <div id="view-notice-body" style="background:#fffbeb; border-left:4px solid #f59e0b; padding:14px; border-radius:8px; white-space:pre-wrap; font-size:14px; line-height:1.5;"></div>
+      <div class="modal-buttons">
+        <button type="button" id="view-notice-edit-btn" class="btn btn-warning btn-sm hidden">✏️ Edit / Re-send Notice</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeViewNoticeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VIEW DOCUMENTS MODAL ================= -->
+  <div id="view-docs-modal" class="modal-backdrop hidden" onclick="closeViewDocsModal()">
+    <div class="modal-box wide-modal" onclick="event.stopPropagation()">
+      <h3 id="view-docs-title" class="modal-title">📄 Documents</h3>
+      <p id="view-docs-meta" style="font-size:12.5px; color:#5f6368; text-align:center; margin-bottom:14px;"></p>
+      <div id="view-docs-list"></div>
+      <div class="modal-buttons">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeViewDocsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= NOTIFY CUSTOMER MODAL ================= -->
+  <div id="notify-customer-modal" class="modal-backdrop hidden" onclick="closeNotifyCustomerModal()">
+    <div class="modal-box wide-modal" onclick="event.stopPropagation()">
+      <h3 class="modal-title">🔔 Notify Customer</h3>
+      <p id="notify-order-summary" style="font-size:13px; color:#475569; text-align:center; margin-bottom:12px;"></p>
+      <div id="notify-previous-box" class="hidden" style="margin-bottom:12px;"></div>
+
+      <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-xs" onclick="applyNotifyTemplate('pay')">Template: Request Payment</button>
+        <button type="button" class="btn btn-outline btn-xs" onclick="applyNotifyTemplate('ready')">Template: Order Ready</button>
+      </div>
+
+      <label>Notification Message <span class="req-star">*</span></label>
+      <textarea id="notify-customer-message" rows="4" placeholder="Enter payment or action message for the customer..."></textarea>
+      <p id="notify-modal-err" style="color:#d93025; font-size:13px; margin:0;"></p>
+
+      <div class="modal-buttons">
+        <button type="button" id="submit-notify-customer-btn" class="btn btn-warning btn-sm" onclick="submitCustomerNotification()">🔔 Send Notification</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeNotifyCustomerModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= COMPLETE ORDER WITH DOCS MODAL ================= -->
+  <div id="complete-order-modal" class="modal-backdrop hidden" onclick="closeCompleteOrderModal()">
+    <div class="modal-box wide-modal" onclick="event.stopPropagation()">
+      <h3 id="complete-modal-title" class="modal-title">Complete Service</h3>
+      <p id="complete-order-summary" style="font-size:13px; color:#475569; text-align:center; margin-bottom:12px;"></p>
+      <div id="complete-modal-notice-status" style="margin-bottom:12px;"></div>
+      <div id="complete-modal-user-docs" style="margin-bottom:12px;"></div>
+
+      <div id="complete-modal-upload-section" class="hidden" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px; margin-bottom:12px;">
+        <label>Upload Corrected Document(s) <span id="corrected-doc-req-star" class="req-star">*</span></label>
+        <input type="file" multiple onchange="handleAdminCorrectedFilesSelected(event)" />
+        <ul id="admin-selected-files-list" class="selected-files-list"></ul>
+      </div>
+
+      <label>Admin Completion Comments</label>
+      <textarea id="admin-completion-comments" rows="3" placeholder="Add notes or instructions for the customer..."></textarea>
+      <p id="complete-modal-err" style="color:#d93025; font-size:13px; margin:0;"></p>
+
+      <div class="modal-buttons">
+        <button type="button" id="submit-complete-order-btn" class="btn btn-success btn-sm" onclick="submitCompleteOrderWithDocs()">Save &amp; Mark Completed</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeCompleteOrderModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RESET USER PASSWORD MODAL ================= -->
+  <div id="reset-user-pass-modal" class="modal-backdrop hidden" onclick="closeResetUserPassModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 class="modal-title">Reset User Password</h3>
+      <p id="reset-user-pass-summary" class="modal-message"></p>
+      <form onsubmit="submitAdminResetUserPassword(event)">
+        <label>New Password <span class="req-star">*</span></label>
+        <div class="password-wrapper">
+          <input type="password" id="admin-new-user-pass-input" minlength="4" required />
+          <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('admin-new-user-pass-input')">👁️</button>
+        </div>
+        <div class="modal-buttons">
+          <button type="submit" id="admin-reset-user-pass-btn" class="btn btn-sm">Update Password</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeResetUserPassModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= RESET ADMIN PASSWORD MODAL ================= -->
+  <div id="reset-admin-pass-modal" class="modal-backdrop hidden" onclick="closeResetAdminPassModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 class="modal-title">Reset Admin Password</h3>
+      <p id="reset-admin-pass-summary" class="modal-message"></p>
+      <form onsubmit="submitAdminResetOtherAdminPassword(event)">
+        <label>New Password <span class="req-star">*</span></label>
+        <div class="password-wrapper">
+          <input type="password" id="admin-new-other-admin-pass-input" minlength="4" required />
+          <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('admin-new-other-admin-pass-input')">👁️</button>
+        </div>
+        <div class="modal-buttons">
+          <button type="submit" id="admin-reset-other-admin-pass-btn" class="btn btn-sm">Update Password</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeResetAdminPassModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= EDIT ADMIN MODAL ================= -->
+  <div id="edit-admin-modal" class="modal-backdrop hidden" onclick="closeEditAdminModal()">
+    <div class="modal-box wide-modal" style="max-width:480px;" onclick="event.stopPropagation()">
+      <h3 class="modal-title">Edit Administrator</h3>
+      <p id="edit-admin-summary" class="modal-message"></p>
+      <form onsubmit="submitUpdateAdminDetails(event)">
+        <label>Admin Name <span class="req-star">*</span></label>
+        <input type="text" id="edit-admin-name-input" required />
+
+        <label>Admin Email <span class="req-star">*</span></label>
+        <input type="email" id="edit-admin-email-input" required />
+
+        <label>Assigned Order Duties</label>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+          <label style="font-weight:500;"><input type="checkbox" name="edit-admin-duty" value="none" /> 📋 Service with No Docs</label>
+          <label style="font-weight:500;"><input type="checkbox" name="edit-admin-duty" value="upload_only" /> 📄 Service with Docs (No Correction)</label>
+          <label style="font-weight:500;"><input type="checkbox" name="edit-admin-duty" value="correction" /> 📝 Service with Docs + Correction</label>
+        </div>
+
+        <div class="modal-buttons">
+          <button type="submit" id="save-edit-admin-btn" class="btn btn-sm">Save Changes</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeEditAdminModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= SUPER ADMIN: EDIT SERVICE MODAL ================= -->
+  <div id="edit-service-modal" class="modal-backdrop hidden" onclick="closeEditServiceModal()">
+    <div class="modal-box wide-modal" style="max-width:480px;" onclick="event.stopPropagation()">
+      <h3 class="modal-title">
+        ✏️ Edit Service <span class="badge badge-super-admin" style="font-size:11px; vertical-align:middle;">👑 Super Admin</span>
+      </h3>
+      <p id="edit-service-summary" class="modal-message" style="margin-bottom:12px;"></p>
+      <form onsubmit="confirmUpdateServiceDetails(event)">
+        <label>Service Name <span class="req-star">*</span></label>
+        <input type="text" id="edit-srv-name-input" required />
+
+        <label>Description</label>
+        <input type="text" id="edit-srv-desc-input" />
+
+        <label>Price (TZS) <span class="req-star">*</span></label>
+        <input type="number" id="edit-srv-price-input" min="0" required />
+
+        <label>Document Requirement <span class="req-star">*</span></label>
+        <select id="edit-srv-doc-mode-input">
+          <option value="none">No Documents (Standard Service)</option>
+          <option value="upload_only">User Uploads Docs (No Correction Needed)</option>
+          <option value="correction">User Uploads Docs + Needs Correction</option>
+        </select>
+
+        <div class="modal-buttons">
+          <button type="submit" id="save-edit-service-btn" class="btn btn-sm">Save Changes</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeEditServiceModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ====== REPLACE WITH YOUR SUPABASE PROJECT CREDENTIALS ======
+    const SUPABASE_URL = "https://lgsjinlfsltytzjfbjsk.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_nSeLKIzei7SQW90HiuoSJg_g39WafpP";
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const MAX_SINGLE_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per file
+
+    const DUTY_META = {
+      none: { key: 'none', shortLabel: 'No Docs', fullLabel: 'Service with No Docs', icon: '📋' },
+      upload_only: { key: 'upload_only', shortLabel: 'Docs Only', fullLabel: 'Service with Docs (No Correction)', icon: '📄' },
+      correction: { key: 'correction', shortLabel: 'Docs + Correction', fullLabel: 'Service with Docs + Correction', icon: '📝' }
+    };
+    const ALL_DUTY_KEYS = ['none', 'upload_only', 'correction'];
+
+    let servicesData = [];
+    let selectedServiceIndex = 0;
+    let allOrdersData = [];
+    let allAdminsData = [];
+    let allUsersData = [];
+    let allAdminMessagesData = [];
+    let unreadAdminMsgCount = 0;
+    let pendingServicesCount = 0;
+    let userOrdersData = [];
+
+    let selectedUserFiles = [];
+    let selectedAdminCorrectedFiles = [];
+    let activeOrderToComplete = null;
+    let activeOrderToNotify = null;
+    let activeUserForPassReset = null;
+    let activeAdminForPassReset = null;
+    let activeAdminForEdit = null;
+    let activeServiceForEdit = null;
+
+    let currentRole = 'guest';
+    let loggedInEmail = '';
+    let loggedInName = '';
+    let isCurrentAdminSuper = false;
+    let currentAdminAllowedDuties = [];
+    let pendingConfirmCallback = null;
+
+    window.onload = () => {
+      resetAppOnLoad();
+    };
+
+    function resetAppOnLoad() {
+      currentRole = 'guest';
+      loggedInEmail = '';
+      loggedInName = '';
+      isCurrentAdminSuper = false;
+      currentAdminAllowedDuties = [];
+      selectedServiceIndex = 0;
+      servicesData = [];
+      allOrdersData = [];
+      allAdminsData = [];
+      allUsersData = [];
+      allAdminMessagesData = [];
+      unreadAdminMsgCount = 0;
+      pendingServicesCount = 0;
+      userOrdersData = [];
+      selectedUserFiles = [];
+      selectedAdminCorrectedFiles = [];
+      activeOrderToComplete = null;
+      activeOrderToNotify = null;
+      activeUserForPassReset = null;
+      activeAdminForPassReset = null;
+      activeAdminForEdit = null;
+      activeServiceForEdit = null;
+
+      [
+        'booking-form', 'login-form', 'register-form', 'change-password-form',
+        'add-service-form', 'add-admin-form', 'admin-add-user-form', 'send-admin-msg-form'
+      ].forEach(formId => {
+        const f = document.getElementById(formId);
+        if (f) f.reset();
+      });
+
+      renderSelectedFilesList('user-selected-files-list', selectedUserFiles, 'removeUserSelectedFile');
+      document.getElementById('booking-msg').innerText = '';
+      document.getElementById('login-err').innerText = '';
+      document.getElementById('register-msg').innerText = '';
+      document.getElementById('cp-msg').innerText = '';
+
+      updateMenuForRole();
+      navigateTo('home');
+    }
+
+    // ========== DIRECT SUPABASE STORAGE UPLOAD ==========
+    async function uploadFilesToSupabase(fileObjects, folderName, filePrefix) {
+      const uploaded = [];
+      for (const file of fileObjects) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const storagePath = `${folderName}/${filePrefix}_${Date.now()}_${safeName}`;
+
+        const { error } = await db.storage
+          .from('portal-documents')
+          .upload(storagePath, file, { upsert: false });
+
+        if (error) {
+          throw new Error(`Upload failed for "${file.name}": ${error.message}`);
+        }
+
+        const { data: urlData } = db.storage
+          .from('portal-documents')
+          .getPublicUrl(storagePath);
+
+        uploaded.push({
+          name: file.name,
+          url: urlData.publicUrl,
+          path: storagePath
+        });
+      }
+      return uploaded;
+    }
+
+    // ========== VIEW NOTICE & VIEW DOCS MODALS ==========
+    function findOrderForCurrentRole(identifier) {
+      if (currentRole === 'admin') {
+        return allOrdersData.find(o => String(o.rowIndex) === String(identifier) || String(o.orderId) === String(identifier));
+      }
+      return userOrdersData.find(o => String(o.orderId) === String(identifier));
+    }
+
+    function openViewNoticeModal(orderIdentifier) {
+      const order = findOrderForCurrentRole(orderIdentifier);
+      if (!order || !order.paymentNotice) return;
+
+      const metaParts = [
+        `<strong>Order ID:</strong> ${esc(order.orderId)}`,
+        `<strong>Service:</strong> ${esc(order.service)}`,
+        `<strong>Amount:</strong> TZS ${Number(order.price).toLocaleString()}`
+      ];
+      if (currentRole === 'admin' && order.name) {
+        metaParts.splice(1, 0, `<strong>Customer:</strong> ${esc(order.name)}`);
+      }
+      if (order.noticeSentAt) {
+        metaParts.push(`<strong>Sent At:</strong> ${esc(order.noticeSentAt)}`);
+      }
+
+      document.getElementById('view-notice-meta').innerHTML = metaParts.join(' &bull; ');
+      document.getElementById('view-notice-body').innerText = order.paymentNotice;
+
+      const editBtn = document.getElementById('view-notice-edit-btn');
+      const canHandleOrder = Boolean(isCurrentAdminSuper || order.canComplete);
+      if (currentRole === 'admin' && order.status === 'Pending' && canHandleOrder) {
+        editBtn.classList.remove('hidden');
+        editBtn.onclick = () => {
+          closeViewNoticeModal();
+          openNotifyCustomerModal(order.rowIndex);
+        };
+      } else {
+        editBtn.classList.add('hidden');
+        editBtn.onclick = null;
+      }
+
+      document.getElementById('view-notice-modal').classList.remove('hidden');
+    }
+
+    function closeViewNoticeModal() {
+      document.getElementById('view-notice-modal').classList.add('hidden');
+    }
+
+    function openViewDocsModal(orderIdentifier, docType) {
+      const order = findOrderForCurrentRole(orderIdentifier);
+      if (!order) return;
+
+      const isCorrected = docType === 'corrected';
+      const docs = isCorrected ? (order.correctedDocs || []) : (order.userDocs || []);
+      if (docs.length === 0) return;
+
+      const titleEl = document.getElementById('view-docs-title');
+      titleEl.innerText = isCorrected
+        ? `✅ Corrected Documents (${docs.length})`
+        : `📄 Uploaded Documents (${docs.length})`;
+      titleEl.style.color = isCorrected ? '#188038' : '#0a192f';
+
+      const metaParts = [
+        `<strong>Order ID:</strong> ${esc(order.orderId)}`,
+        `<strong>Service:</strong> ${esc(order.service)}`
+      ];
+      if (currentRole === 'admin' && order.name) {
+        metaParts.splice(1, 0, `<strong>Customer:</strong> ${esc(order.name)}`);
+      }
+      document.getElementById('view-docs-meta').innerHTML = metaParts.join(' &bull; ');
+
+      document.getElementById('view-docs-list').innerHTML = docs.map((d, idx) => `
+        <div class="modal-doc-row">
+          <span class="modal-doc-name">${isCorrected ? '✅' : '📄'} ${idx + 1}. ${esc(d.name)}</span>
+          <a class="modal-doc-open-btn ${isCorrected ? 'corrected' : ''}" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">
+            Open / Download ↗
+          </a>
+        </div>
+      `).join('');
+
+      document.getElementById('view-docs-modal').classList.remove('hidden');
+    }
+
+    function closeViewDocsModal() {
+      document.getElementById('view-docs-modal').classList.add('hidden');
+    }
+
+    // ========== SIDEBAR & NAVIGATION ==========
+    function toggleMobileSidebar() {
+      document.getElementById('left-sidebar').classList.toggle('open');
+      document.getElementById('sidebar-overlay').classList.toggle('open');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('left-sidebar').classList.remove('open');
+      document.getElementById('sidebar-overlay').classList.remove('open');
+    }
+
+    function updateMenuForRole() {
+      const menuGuest = document.getElementById('menu-guest');
+      const menuUser  = document.getElementById('menu-user');
+      const menuAdmin = document.getElementById('menu-admin');
+      const logoutFooter = document.getElementById('sidebar-logout-footer');
+      const subtitle = document.getElementById('sidebar-role-subtitle');
+      const servicesActionBtn = document.getElementById('services-header-action-btn');
+      const servicesSubtitle = document.getElementById('services-subtitle');
+      const manageUsersNavItem = document.getElementById('nav-item-manage-users');
+
+      menuGuest.classList.add('hidden');
+      menuUser.classList.add('hidden');
+      menuAdmin.classList.add('hidden');
+      logoutFooter.classList.add('hidden');
+      if (manageUsersNavItem) manageUsersNavItem.classList.add('hidden');
+
+      if (currentRole === 'user') {
+        menuUser.classList.remove('hidden');
+        logoutFooter.classList.remove('hidden');
+        subtitle.innerText = loggedInName ? `${loggedInName} (${loggedInEmail})` : loggedInEmail;
+        document.getElementById('book-email').value = loggedInEmail;
+        if (loggedInName) document.getElementById('book-name').value = loggedInName;
+        servicesSubtitle.innerText = 'Select any service below to book';
+        servicesActionBtn.innerText = '+ Book a Service';
+        servicesActionBtn.onclick = () => navigateTo('book');
+      } else if (currentRole === 'admin') {
+        menuAdmin.classList.remove('hidden');
+        logoutFooter.classList.remove('hidden');
+        subtitle.innerText = isCurrentAdminSuper ? 'Super Admin' : 'Administrator';
+        if (isCurrentAdminSuper && manageUsersNavItem) {
+          manageUsersNavItem.classList.remove('hidden');
+        }
+      } else {
+        menuGuest.classList.remove('hidden');
+        subtitle.innerText = 'Online Service & Booking';
+        servicesSubtitle.innerText = 'Browse available services (Login required to book)';
+        servicesActionBtn.innerText = 'Login / Register to Book';
+        servicesActionBtn.onclick = () => openAuthView('login');
+      }
+
+      if (currentRole !== 'admin') {
+        renderServices(servicesData);
+      }
+    }
+
+    function hideAllViews() {
+      [
+        'view-home', 'view-about', 'view-services', 'view-book', 'view-contact',
+        'auth-view', 'view-change-password', 'user-dashboard-view', 'admin-view'
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function setActiveNavButton(activeId) {
+      document.querySelectorAll('.left-nav-btn').forEach(btn => btn.classList.remove('active-nav'));
+      if (activeId) {
+        const target = document.getElementById(activeId);
+        if (target) target.classList.add('active-nav');
+      }
+    }
+
+    function navigateTo(page, options = {}) {
+      const keepSelectedService = Boolean(options.keepSelectedService);
+      const skipFetch = Boolean(options.skipFetch);
+
+      closeMobileSidebar();
+      hideAllViews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (page === 'change-password' && (currentRole === 'user' || currentRole === 'admin')) {
+        document.getElementById('view-change-password').classList.remove('hidden');
+        setActiveNavButton(currentRole === 'admin' ? 'nav-admin-changepass-btn' : 'nav-user-changepass-btn');
+        const cpForm = document.getElementById('change-password-form');
+        if (cpForm) cpForm.reset();
+        document.getElementById('cp-msg').innerText = '';
+        const roleLabel = currentRole === 'admin' ? (isCurrentAdminSuper ? 'Super Admin' : 'Admin') : 'User';
+        document.getElementById('change-pass-account-info').innerHTML =
+          `Logged in as <strong>${esc(loggedInName || loggedInEmail)}</strong> (${esc(loggedInEmail)}) &bull; Role: <strong>${roleLabel}</strong>`;
+        return;
+      }
+
+      if (currentRole === 'admin') {
+        document.getElementById('admin-view').classList.remove('hidden');
+        const validAdminSections = ['admin-orders', 'admin-messages', 'admin-services', 'admin-users', 'admin-admins'];
+        let section = validAdminSections.includes(page) ? page : 'admin-orders';
+        if (section === 'admin-users' && !isCurrentAdminSuper) section = 'admin-orders';
+        switchAdminSection(section);
+
+        document.getElementById('order-search').value = '';
+        document.getElementById('order-status-filter').value = 'ALL';
+
+        if (!skipFetch) {
+          refreshAdminData(false);
+        }
+        return;
+      }
+
+      if (currentRole === 'user') {
+        if (page === 'book') {
+          document.getElementById('view-book').classList.remove('hidden');
+          setActiveNavButton('nav-user-book-btn');
+          if (!keepSelectedService) selectedServiceIndex = 0;
+          selectedUserFiles = [];
+          const bookingForm = document.getElementById('booking-form');
+          if (bookingForm) bookingForm.reset();
+          renderSelectedFilesList('user-selected-files-list', selectedUserFiles, 'removeUserSelectedFile');
+          document.getElementById('book-email').value = loggedInEmail;
+          if (loggedInName) document.getElementById('book-name').value = loggedInName;
+          document.getElementById('book-user-comments').value = '';
+          document.getElementById('booking-msg').innerText = '';
+          updateBookingDocUploadVisibility();
+          loadCustomerServices(false);
+        } else if (page === 'user-dashboard') {
+          document.getElementById('user-dashboard-view').classList.remove('hidden');
+          setActiveNavButton('nav-user-dash-btn');
+          refreshUserDashboard(false);
+        } else {
+          document.getElementById('view-services').classList.remove('hidden');
+          setActiveNavButton('nav-user-services-btn');
+          loadCustomerServices(true);
+        }
+        return;
+      }
+
+      if (page === 'about') {
+        document.getElementById('view-about').classList.remove('hidden');
+        setActiveNavButton('nav-about-btn');
+      } else if (page === 'services') {
+        document.getElementById('view-services').classList.remove('hidden');
+        setActiveNavButton('nav-services-btn');
+        loadCustomerServices(true);
+      } else if (page === 'contact') {
+        document.getElementById('view-contact').classList.remove('hidden');
+        setActiveNavButton('nav-contact-btn');
+      } else {
+        document.getElementById('view-home').classList.remove('hidden');
+        setActiveNavButton('nav-home-btn');
+        loadCustomerServices(true);
+      }
+    }
+
+    function openAuthView(tab = 'login') {
+      closeMobileSidebar();
+      hideAllViews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      if (loginForm) loginForm.reset();
+      if (regForm) regForm.reset();
+      document.getElementById('auth-view').classList.remove('hidden');
+      setActiveNavButton('nav-auth-btn');
+      switchAuthTab(tab);
+    }
+
+    // ========== CHANGE PASSWORD ==========
+    function confirmChangeAccountPassword(e) {
+      e.preventDefault();
+      if (currentRole !== 'user' && currentRole !== 'admin') return;
+
+      const currentPass = document.getElementById('cp-current-pass').value;
+      const newPass = document.getElementById('cp-new-pass').value.trim();
+      const confirmPass = document.getElementById('cp-confirm-pass').value.trim();
+      const msgEl = document.getElementById('cp-msg');
+      msgEl.innerText = '';
+
+      if (newPass.length < 4) {
+        msgEl.style.color = '#d93025';
+        msgEl.innerText = 'New password must be at least 4 characters long.';
+        return;
+      }
+      if (newPass !== confirmPass) {
+        msgEl.style.color = '#d93025';
+        msgEl.innerText = 'New password and confirmation do not match.';
+        return;
+      }
+
+      showConfirmModal({
+        title: 'Change Password',
+        message: 'Are you sure you want to save your new password?',
+        icon: '🔑',
+        yesBtnClass: 'btn-success',
+        onYes: () => executeChangeAccountPassword(currentPass, newPass)
+      });
+    }
+
+    async function executeChangeAccountPassword(currentPass, newPass) {
+      const btn = document.getElementById('cp-submit-btn');
+      const msgEl = document.getElementById('cp-msg');
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+      msgEl.innerText = '';
+
+      const { data: res, error } = await db.rpc('change_account_password', {
+        p_email: loggedInEmail,
+        p_role: currentRole,
+        p_current_password: currentPass,
+        p_new_password: newPass
+      });
+
+      btn.disabled = false;
+      btn.innerText = 'Save New Password';
+
+      if (!error && res && res.success) {
+        document.getElementById('change-password-form').reset();
+        showMessageModal('Password Changed', res.message, '✅');
+      } else {
+        msgEl.style.color = '#d93025';
+        msgEl.innerText = (res && res.message) || (error && error.message) || 'Failed to change password.';
+      }
+    }
+
+    // ========== FILE BUFFER HELPERS ==========
+    function addFilesToBuffer(fileList, targetBuffer, ulId, removeFnName) {
+      Array.from(fileList || []).forEach(file => {
+        if (file.size > MAX_SINGLE_FILE_BYTES) {
+          showMessageModal('File Too Large', `"${file.name}" exceeds the 10 MB limit.`, '⚠️');
+          return;
+        }
+        targetBuffer.push(file);
+      });
+      renderSelectedFilesList(ulId, targetBuffer, removeFnName);
+    }
+
+    function renderSelectedFilesList(ulId, buffer, removeFnName) {
+      const ul = document.getElementById(ulId);
+      if (!ul) return;
+      ul.innerHTML = buffer.map((f, idx) => {
+        const sizeKb = Math.max(1, Math.round(f.size / 1024));
+        return `
+          <li class="selected-file-item">
+            <span>📄 <strong>${esc(f.name)}</strong> <small style="color:#666;">(${sizeKb} KB)</small></span>
+            <button type="button" class="remove-file-btn" onclick="${removeFnName}(${idx})">✕ Remove</button>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function handleUserFilesSelected(e) {
+      addFilesToBuffer(e.target.files, selectedUserFiles, 'user-selected-files-list', 'removeUserSelectedFile');
+      e.target.value = '';
+    }
+
+    function removeUserSelectedFile(idx) {
+      selectedUserFiles.splice(idx, 1);
+      renderSelectedFilesList('user-selected-files-list', selectedUserFiles, 'removeUserSelectedFile');
+    }
+
+    function handleAdminCorrectedFilesSelected(e) {
+      addFilesToBuffer(e.target.files, selectedAdminCorrectedFiles, 'admin-selected-files-list', 'removeAdminSelectedFile');
+      e.target.value = '';
+    }
+
+    function removeAdminSelectedFile(idx) {
+      selectedAdminCorrectedFiles.splice(idx, 1);
+      renderSelectedFilesList('admin-selected-files-list', selectedAdminCorrectedFiles, 'removeAdminSelectedFile');
+    }
+
+    function renderDocLinksHtml(docsArray, isCorrected = false) {
+      if (!Array.isArray(docsArray) || docsArray.length === 0) return '';
+      const cls = isCorrected ? 'doc-link-pill corrected' : 'doc-link-pill';
+      const icon = isCorrected ? '✅' : '📄';
+      return docsArray.map(d =>
+        `<a class="${cls}" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${icon} ${esc(d.name)}</a>`
+      ).join(' ');
+    }
+
+    // ========== MODALS ==========
+    function showConfirmModal({ title, message, icon = '❓', yesBtnClass = 'btn', onYes }) {
+      document.getElementById('modal-icon').innerText = icon;
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-message').innerText = message;
+      document.getElementById('modal-yes-btn').className = `btn btn-sm ${yesBtnClass}`;
+      pendingConfirmCallback = onYes;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function executeConfirmYes() {
+      const callback = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof callback === 'function') callback();
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function showMessageModal(title, text, icon = 'ℹ️') {
+      document.getElementById('msg-modal-icon').innerText = icon;
+      document.getElementById('msg-modal-title').innerText = title;
+      document.getElementById('msg-modal-text').innerText = text;
+      document.getElementById('message-modal').classList.remove('hidden');
+    }
+
+    function closeMessageModal() {
+      document.getElementById('message-modal').classList.add('hidden');
+    }
+
+    function openForgotModal() {
+      document.getElementById('forgot-modal').classList.remove('hidden');
+    }
+
+    function closeForgotModal() {
+      document.getElementById('forgot-modal').classList.add('hidden');
+    }
+
+    // ========== CUSTOMER SERVICES ==========
+    async function loadCustomerServices(showLoader = true) {
+      if (showLoader) {
+        const loadingHtml = '<div class="card">Loading services...</div>';
+        document.getElementById('services-catalog-grid').innerHTML = loadingHtml;
+        document.getElementById('home-featured-services').innerHTML = loadingHtml;
+      }
+
+      const { data, error } = await db.rpc('get_services', { p_include_unapproved: false });
+      if (error) {
+        const errHtml = `<div class="card" style="color:red;">Error loading services: ${esc(error.message)}</div>`;
+        document.getElementById('services-catalog-grid').innerHTML = errHtml;
+        document.getElementById('home-featured-services').innerHTML = errHtml;
+        return;
+      }
+      servicesData = data || [];
+      renderServices(servicesData);
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderServices(services) {
+      servicesData = (services || []).filter(s => !s.approvalStatus || s.approvalStatus === 'Approved');
+      const catalogGrid = document.getElementById('services-catalog-grid');
+      const featuredGrid = document.getElementById('home-featured-services');
+      const select = document.getElementById('book-service');
+
+      catalogGrid.innerHTML = '';
+      featuredGrid.innerHTML = '';
+      select.innerHTML = '';
+
+      if (servicesData.length === 0) {
+        const emptyHtml = '<div class="card">No services available right now. Please check back later.</div>';
+        catalogGrid.innerHTML = emptyHtml;
+        featuredGrid.innerHTML = emptyHtml;
+        updateBookingDocUploadVisibility();
+        return;
+      }
+
+      const btnLabel = currentRole === 'guest' ? 'Login to Book' : 'Book This Service';
+
+      servicesData.forEach((s, index) => {
+        let docTag = '';
+        if (s.requiresDocs && s.needsCorrection) {
+          docTag = `<div style="margin-bottom:8px;"><span class="badge badge-correction">📝 Doc Upload &amp; Correction</span></div>`;
+        } else if (s.requiresDocs) {
+          docTag = `<div style="margin-bottom:8px;"><span class="badge badge-doc">📄 Document Upload</span></div>`;
+        }
+
+        const cardHtml = `
+          <div class="service-card">
+            <div>
+              ${docTag}
+              <h3 style="margin-top:0; margin-bottom:8px;">${esc(s.name)}</h3>
+              <p style="color:#5f6368; font-size:14px; line-height:1.5; margin:0;">
+                ${esc(s.description || 'Professional service tailored to your needs.')}
+              </p>
+            </div>
+            <div>
+              <div class="price">TZS ${Number(s.price).toLocaleString()}</div>
+              <button type="button" class="btn btn-sm" onclick="bookSpecificService(${index})">${btnLabel}</button>
+            </div>
+          </div>
+        `;
+
+        catalogGrid.innerHTML += cardHtml;
+        if (index < 3) featuredGrid.innerHTML += cardHtml;
+        select.innerHTML += `<option value="${index}">${esc(s.name)} - TZS ${Number(s.price).toLocaleString()}</option>`;
+      });
+
+      const validIndex = selectedServiceIndex < servicesData.length ? selectedServiceIndex : 0;
+      select.value = validIndex;
+      selectedServiceIndex = validIndex;
+      updateBookingDocUploadVisibility();
+    }
+
+    function updateBookingDocUploadVisibility() {
+      const wrapper = document.getElementById('book-docs-wrapper');
+      const helper = document.getElementById('book-docs-helper-text');
+      if (!wrapper) return;
+      const service = servicesData[selectedServiceIndex];
+      if (service && service.requiresDocs) {
+        wrapper.classList.remove('hidden');
+        if (helper) {
+          helper.innerText = service.needsCorrection
+            ? 'Upload one or more documents for review/correction (max 10 MB per file). Add any instructions below.'
+            : 'Upload one or more required documents for this service (max 10 MB per file). Add any notes below.';
+        }
+      } else {
+        wrapper.classList.add('hidden');
+      }
+    }
+
+    function bookSpecificService(index) {
+      selectedServiceIndex = Number(index);
+      document.getElementById('book-service').value = selectedServiceIndex;
+      updateBookingDocUploadVisibility();
+      if (currentRole === 'guest') {
+        openAuthView('login');
+        return;
+      }
+      navigateTo('book', { keepSelectedService: true });
+    }
+
+    function onDropdownServiceChange() {
+      selectedServiceIndex = Number(document.getElementById('book-service').value);
+      updateBookingDocUploadVisibility();
+    }
+
+    function switchAuthTab(tab) {
+      const loginPanel = document.getElementById('login-tab-panel');
+      const regPanel = document.getElementById('register-tab-panel');
+      const loginBtn = document.getElementById('tab-login-btn');
+      const regBtn = document.getElementById('tab-register-btn');
+      document.getElementById('login-err').innerText = '';
+      document.getElementById('register-msg').innerText = '';
+
+      if (tab === 'register') {
+        loginPanel.classList.add('hidden');
+        regPanel.classList.remove('hidden');
+        loginBtn.classList.remove('active');
+        regBtn.classList.add('active');
+      } else {
+        regPanel.classList.add('hidden');
+        loginPanel.classList.remove('hidden');
+        regBtn.classList.remove('active');
+        loginBtn.classList.add('active');
+      }
+    }
+
+    function toggleInputVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    // ========== REGISTRATION & LOGIN ==========
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pass = document.getElementById('reg-pass').value;
+      const confirmPass = document.getElementById('reg-pass-confirm').value;
+      const msgEl = document.getElementById('register-msg');
+      const btn = document.getElementById('register-btn');
+
+      if (pass !== confirmPass) {
+        msgEl.style.color = '#d93025';
+        msgEl.innerText = 'Passwords do not match.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = 'Creating Account...';
+      msgEl.innerText = '';
+
+      const { data: res, error } = await db.rpc('register_user', {
+        p_name: name,
+        p_email: email,
+        p_password: pass
+      });
+
+      btn.disabled = false;
+      btn.innerText = 'Register Account';
+
+      if (!error && res && res.success) {
+        e.target.reset();
+        switchAuthTab('login');
+        document.getElementById('login-email').value = email;
+        showMessageModal('Registration Complete', res.message, '✅');
+      } else {
+        msgEl.style.color = '#d93025';
+        msgEl.innerText = (res && res.message) || (error && error.message) || 'Registration failed.';
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-pass').value;
+      const btn = document.getElementById('login-btn');
+      const errEl = document.getElementById('login-err');
+
+      btn.innerText = 'Logging in...';
+      btn.disabled = true;
+      errEl.innerText = '';
+
+      const { data: res, error } = await db.rpc('login_user_or_admin', {
+        p_email: email,
+        p_password: pass
+      });
+
+      btn.innerText = 'Login';
+      btn.disabled = false;
+
+      if (error || !res || !res.success) {
+        errEl.innerText = (res && res.message) || (error && error.message) || 'Login failed.';
+        return;
+      }
+
+      loggedInEmail = res.email || email;
+
+      if (res.role === 'admin') {
+        currentRole = 'admin';
+        loggedInName = res.adminName || '';
+        isCurrentAdminSuper = Boolean(res.isSuperAdmin);
+        currentAdminAllowedDuties = Array.isArray(res.allowedDuties) ? res.allowedDuties : [];
+        updateMenuForRole();
+        document.getElementById('admin-display-name').innerText = res.adminName || loggedInEmail;
+        await refreshAdminData(false);
+        navigateTo('admin-orders', { skipFetch: true });
+      } else {
+        currentRole = 'user';
+        loggedInName = res.name || '';
+        isCurrentAdminSuper = false;
+        currentAdminAllowedDuties = [];
+        updateMenuForRole();
+        document.getElementById('user-display-email').innerText = loggedInName
+          ? `${loggedInName} (${loggedInEmail})`
+          : loggedInEmail;
+        await refreshUserDashboard(false);
+        const hasActiveNotices = userOrdersData.some(o => o.status === 'Pending' && o.paymentNotice);
+        navigateTo(hasActiveNotices ? 'user-dashboard' : 'services');
+      }
+    }
+
+    function confirmLogout() {
+      closeMobileSidebar();
+      showConfirmModal({
+        title: 'Logout',
+        message: 'Are you sure you want to logout?',
+        icon: '❓',
+        yesBtnClass: 'btn-danger',
+        onYes: () => resetAppOnLoad()
+      });
+    }
+
+    // ========== BOOKING SUBMISSION ==========
+    function confirmBookingSubmit(e) {
+      e.preventDefault();
+      if (currentRole !== 'user') {
+        openAuthView('login');
+        return;
+      }
+
+      const selectedService = servicesData[document.getElementById('book-service').value];
+      const name = document.getElementById('book-name').value.trim();
+      const email = document.getElementById('book-email').value.trim();
+      if (!selectedService || !name || !email) return;
+
+      if (selectedService.requiresDocs && selectedUserFiles.length === 0) {
+        showMessageModal('Document Required', 'Please upload at least one document for this service before confirming.', '📄');
+        return;
+      }
+
+      const fileNote = selectedService.requiresDocs ? ` with ${selectedUserFiles.length} attached document(s)` : '';
+      showConfirmModal({
+        title: 'Save Booking',
+        message: `Are you sure you want to save and confirm your booking for "${selectedService.name}"${fileNote}?`,
+        icon: '💾',
+        yesBtnClass: 'btn-success',
+        onYes: () => submitBookingNow(selectedService)
+      });
+    }
+
+    async function submitBookingNow(selectedService) {
+      const btn = document.getElementById('book-btn');
+      const msgEl = document.getElementById('booking-msg');
+      btn.disabled = true;
+      btn.innerText = selectedUserFiles.length > 0 ? 'Uploading Documents & Saving...' : 'Saving...';
+      msgEl.innerText = '';
+
+      try {
+        let uploadedDocs = [];
+        if (selectedService.requiresDocs && selectedUserFiles.length > 0) {
+          uploadedDocs = await uploadFilesToSupabase(selectedUserFiles, 'customer-uploads', 'USER');
+        }
+
+        const userCommentsVal = selectedService.requiresDocs
+          ? document.getElementById('book-user-comments').value.trim()
+          : '';
+
+        const { data: res, error } = await db.rpc('submit_booking', {
+          p_name: document.getElementById('book-name').value.trim(),
+          p_email: document.getElementById('book-email').value.trim(),
+          p_phone: document.getElementById('book-phone').value.trim(),
+          p_service: selectedService.name,
+          p_price: Number(selectedService.price),
+          p_requires_docs: Boolean(selectedService.requiresDocs),
+          p_needs_correction: Boolean(selectedService.requiresDocs && selectedService.needsCorrection),
+          p_user_comments: userCommentsVal,
+          p_files: uploadedDocs
+        });
+
+        btn.disabled = false;
+        btn.innerText = 'Save & Confirm Booking';
+
+        if (!error && res && res.success) {
+          selectedUserFiles = [];
+          renderSelectedFilesList('user-selected-files-list', selectedUserFiles, 'removeUserSelectedFile');
+          document.getElementById('book-user-comments').value = '';
+          document.getElementById('book-phone').value = '';
+          msgEl.style.color = '#188038';
+          msgEl.innerText = res.message;
+          refreshUserDashboard(true);
+        } else {
+          msgEl.style.color = '#d93025';
+          msgEl.innerText = (res && res.message) || (error && error.message) || 'Booking failed.';
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = 'Save & Confirm Booking';
+        msgEl.style.color = '#d93025';
+        msgEl.innerText = err.message;
+      }
+    }
+
+    // ========== USER DASHBOARD ==========
+    async function refreshUserDashboard(silent = false) {
+      if (!loggedInEmail) return;
+      const btn = document.getElementById('user-refresh-btn');
+      if (!silent && btn) {
+        btn.disabled = true;
+        btn.innerText = 'Reloading...';
+      }
+
+      const { data: res } = await db.rpc('get_user_dashboard_data', { p_user_email: loggedInEmail });
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = '↻ Refresh';
+      }
+
+      if (res && res.success) {
+        userOrdersData = res.orders || [];
+        if (res.services) {
+          servicesData = res.services;
+          renderServices(servicesData);
+        }
+        renderUserDashboard(userOrdersData);
+      }
+    }
+
+    function renderUserDashboard(orders) {
+      const list = orders || [];
+      document.getElementById('user-stat-total').innerText = list.length;
+      document.getElementById('user-stat-pending').innerText = list.filter(o => o.status === 'Pending').length;
+      document.getElementById('user-stat-completed').innerText = list.filter(o => o.status === 'Completed').length;
+
+      const activeNoticeOrders = list.filter(o => o.status === 'Pending' && o.paymentNotice);
+      const sidebarBadge = document.getElementById('sidebar-user-notif-badge');
+      const bannerEl = document.getElementById('user-notifications-banner');
+      const bannerListEl = document.getElementById('user-notifications-list');
+
+      if (activeNoticeOrders.length > 0) {
+        if (sidebarBadge) {
+          sidebarBadge.innerText = activeNoticeOrders.length;
+          sidebarBadge.classList.remove('hidden');
+        }
+        if (bannerEl && bannerListEl) {
+          bannerListEl.innerHTML = activeNoticeOrders.map(o => `
+            <div class="user-alert-item">
+              <div>
+                <strong>Order ${esc(o.orderId)} — ${esc(o.service)} (TZS ${Number(o.price).toLocaleString()})</strong>
+                ${o.noticeSentAt ? `<small style="color:#92400e; display:block;">Sent: ${esc(o.noticeSentAt)}</small>` : ''}
+              </div>
+              <button type="button" class="btn btn-warning btn-xs" onclick="openViewNoticeModal('${esc(o.orderId).replace(/'/g, "\\'")}')">
+                🔔 View Notice
+              </button>
+            </div>
+          `).join('');
+          bannerEl.classList.remove('hidden');
+        }
+      } else {
+        if (sidebarBadge) sidebarBadge.classList.add('hidden');
+        if (bannerEl) bannerEl.classList.add('hidden');
+      }
+
+      const tbody = document.getElementById('user-orders-tbody');
+      tbody.innerHTML = '';
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#666;">You have not booked any services yet.</td></tr>`;
+        return;
+      }
+
+      list.forEach(order => {
+        const safeOrderId = esc(order.orderId).replace(/'/g, "\\'");
+        let badgeClass = 'badge-pending';
+        if (order.status === 'Completed') badgeClass = 'badge-completed';
+        if (order.status === 'Cancelled') badgeClass = 'badge-cancelled';
+
+        const statusBadgeHtml = `
+          <span class="badge ${badgeClass}">${esc(order.status)}</span>
+          ${(order.status === 'Pending' && order.paymentNotice) ? '<br><span class="badge badge-notified">🔔 Action Required</span>' : ''}
+        `;
+
+        const userDocsCount = Array.isArray(order.userDocs) ? order.userDocs.length : 0;
+        const viewUserDocsBtn = userDocsCount > 0
+          ? `<button type="button" class="btn btn-outline btn-xs" onclick="openViewDocsModal('${safeOrderId}', 'user')">📄 View Docs <span class="doc-count-tag">${userDocsCount}</span></button>`
+          : '';
+        const userCommentHtml = order.userComments
+          ? `<div class="comment-bubble user-comment"><strong>My Comment:</strong> ${esc(order.userComments)}</div>`
+          : '';
+        const myDocsAndCommentsHtml = (viewUserDocsBtn || userCommentHtml) ? `${viewUserDocsBtn}${userCommentHtml}` : '<span style="color:#888;">—</span>';
+
+        const viewNoticeBtn = order.paymentNotice
+          ? `<button type="button" class="btn btn-warning btn-xs" onclick="openViewNoticeModal('${safeOrderId}')">🔔 View Notice</button>`
+          : '';
+        const correctedDocsCount = Array.isArray(order.correctedDocs) ? order.correctedDocs.length : 0;
+        const viewCorrectedDocsBtn = correctedDocsCount > 0
+          ? `<button type="button" class="btn btn-success btn-xs" onclick="openViewDocsModal('${safeOrderId}', 'corrected')">✅ View Docs <span class="doc-count-tag">${correctedDocsCount}</span></button>`
+          : '';
+        const adminActionButtonsRow = (viewNoticeBtn || viewCorrectedDocsBtn)
+          ? `<div class="cell-btn-group">${viewNoticeBtn}${viewCorrectedDocsBtn}</div>`
+          : '';
+
+        let correctedStatusNote = '';
+        if (correctedDocsCount === 0) {
+          if (order.needsCorrection) correctedStatusNote = '<small style="color:#b06000; display:block; margin-top:4px;">Awaiting corrected doc</small>';
+          else if (userDocsCount > 0) correctedStatusNote = '<small style="color:#5f6368; display:block; margin-top:4px;">No correction needed</small>';
+        }
+        const adminCommentHtml = order.adminComments
+          ? `<div class="comment-bubble admin-comment"><strong>Admin Comment:</strong> ${esc(order.adminComments)}</div>`
+          : '';
+        const adminColHtml = (adminActionButtonsRow || correctedStatusNote || adminCommentHtml)
+          ? `${adminActionButtonsRow}${correctedStatusNote}${adminCommentHtml}`
+          : '<span style="color:#888;">—</span>';
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${esc(order.orderId)}</strong></td>
+            <td>${esc(order.timestamp)}</td>
+            <td>${esc(order.service)}</td>
+            <td>TZS ${Number(order.price).toLocaleString()}</td>
+            <td>${myDocsAndCommentsHtml}</td>
+            <td>${adminColHtml}</td>
+            <td>${statusBadgeHtml}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // ========== ADMIN SECTIONS & DASHBOARD ==========
+    function switchAdminSection(section) {
+      ['dash-tab-orders', 'dash-tab-messages', 'dash-tab-services', 'dash-tab-users', 'dash-tab-admins', 'admin-kpi-grid']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+
+      const titleEl = document.getElementById('admin-section-title');
+
+      if (section === 'admin-messages') {
+        document.getElementById('dash-tab-messages').classList.remove('hidden');
+        titleEl.innerText = 'Admin Messages';
+        setActiveNavButton('nav-admin-messages-btn');
+        if (unreadAdminMsgCount > 0 && loggedInEmail) {
+          unreadAdminMsgCount = 0;
+          updateAdminMsgSidebarBadge();
+          db.rpc('mark_admin_messages_read', { p_admin_email: loggedInEmail });
+        }
+      } else if (section === 'admin-services') {
+        document.getElementById('dash-tab-services').classList.remove('hidden');
+        titleEl.innerText = 'Manage Services';
+        setActiveNavButton('nav-admin-services-btn');
+      } else if (section === 'admin-users' && isCurrentAdminSuper) {
+        document.getElementById('dash-tab-users').classList.remove('hidden');
+        titleEl.innerText = 'Manage Users';
+        setActiveNavButton('nav-admin-users-btn');
+      } else if (section === 'admin-admins') {
+        document.getElementById('dash-tab-admins').classList.remove('hidden');
+        titleEl.innerText = 'Manage Admins';
+        setActiveNavButton('nav-admin-admins-btn');
+      } else {
+        document.getElementById('dash-tab-orders').classList.remove('hidden');
+        document.getElementById('admin-kpi-grid').classList.remove('hidden');
+        titleEl.innerText = 'Customer Orders';
+        setActiveNavButton('nav-admin-orders-btn');
+      }
+    }
+
+    function updateAdminMsgSidebarBadge() {
+      const badge = document.getElementById('sidebar-admin-msg-badge');
+      if (!badge) return;
+      if (unreadAdminMsgCount > 0) {
+        badge.innerText = unreadAdminMsgCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updatePendingServicesSidebarBadge() {
+      const badge = document.getElementById('sidebar-admin-srv-badge');
+      if (!badge) return;
+      if (isCurrentAdminSuper && pendingServicesCount > 0) {
+        badge.innerText = pendingServicesCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    async function refreshAdminData(silent = false) {
+      if (!loggedInEmail || currentRole !== 'admin') return;
+      const btn = document.getElementById('refresh-btn');
+      if (!silent && btn) {
+        btn.disabled = true;
+        btn.innerText = 'Reloading...';
+      }
+
+      const { data: res } = await db.rpc('get_admin_dashboard_data', { p_admin_email: loggedInEmail });
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = '↻ Refresh';
+      }
+
+      if (res && res.success && res.role === 'admin') {
+        renderAdminDashboard(res);
+      }
+    }
+
+    function renderDutyBadgesHtml(dutiesArray, isSuper) {
+      if (isSuper) {
+        return `<span class="badge badge-super-admin">👑 All Order Types (No Docs, Docs Only, Docs + Correction)</span>`;
+      }
+      const list = Array.isArray(dutiesArray) ? dutiesArray : [];
+      if (list.length === 0) {
+        return `<span class="badge badge-cancelled">⚠️ No Order Duties Assigned</span>`;
+      }
+      return list.map(k => {
+        const meta = DUTY_META[k];
+        if (!meta) return '';
+        let cls = 'badge-standard';
+        if (k === 'upload_only') cls = 'badge-doc';
+        if (k === 'correction') cls = 'badge-correction';
+        return `<span class="badge ${cls}" style="margin:2px 4px 2px 0;">${meta.icon} ${esc(meta.fullLabel)}</span>`;
+      }).join('');
+    }
+
+    function renderAdminDashboard(data) {
+      isCurrentAdminSuper = Boolean(data.isSuperAdmin);
+      currentAdminAllowedDuties = Array.isArray(data.allowedDuties) ? data.allowedDuties : [];
+      updateMenuForRole();
+
+      const headerBadge = document.getElementById('admin-role-badge-header');
+      if (headerBadge) {
+        headerBadge.innerHTML = isCurrentAdminSuper
+          ? '<span class="badge badge-super-admin">👑 Super Admin</span>'
+          : '<span class="badge badge-admin">Admin</span>';
+      }
+
+      const dutiesHeaderEl = document.getElementById('admin-assigned-duties-header');
+      if (dutiesHeaderEl) {
+        dutiesHeaderEl.innerHTML = `<small style="color:#5f6368; font-weight:600; margin-right:6px;">Order Duty Scope:</small>` +
+          renderDutyBadgesHtml(currentAdminAllowedDuties, isCurrentAdminSuper);
+      }
+
+      document.getElementById('stat-total').innerText = data.stats.totalOrders;
+      document.getElementById('stat-pending').innerText = data.stats.pendingOrders;
+      document.getElementById('stat-completed').innerText = data.stats.completedOrders;
+      document.getElementById('stat-rev').innerText = 'TZS ' + Number(data.stats.totalRevenue).toLocaleString();
+
+      allOrdersData = data.orders || [];
+      filterOrders();
+
+      if (data.services) {
+        servicesData = data.services;
+        pendingServicesCount = Number(data.pendingServicesCount) || servicesData.filter(s => s.approvalStatus === 'Pending').length;
+        updatePendingServicesSidebarBadge();
+        renderAdminServicesTable(servicesData);
+      }
+
+      if (data.admins) {
+        allAdminsData = data.admins;
+        renderAdminAdminsTable(allAdminsData);
+        populateAdminMessageRecipients(allAdminsData);
+      }
+
+      if (isCurrentAdminSuper) {
+        allUsersData = data.users || [];
+        renderUsersTable();
+      }
+
+      allAdminMessagesData = data.adminMessages || [];
+      unreadAdminMsgCount = Number(data.unreadAdminMessagesCount) || 0;
+
+      const isMessagesTabOpen = !document.getElementById('dash-tab-messages').classList.contains('hidden');
+      if (isMessagesTabOpen && unreadAdminMsgCount > 0) {
+        unreadAdminMsgCount = 0;
+        db.rpc('mark_admin_messages_read', { p_admin_email: loggedInEmail });
+      }
+
+      updateAdminMsgSidebarBadge();
+      renderAdminMessagesList();
+    }
+
+    // ========== ADMIN MESSAGING ==========
+    function populateAdminMessageRecipients(admins) {
+      const select = document.getElementById('admin-msg-recipient');
+      if (!select) return;
+      const previousVal = select.value || 'ALL';
+      select.innerHTML = '<option value="ALL">📢 All Admins (Broadcast)</option>';
+      (admins || []).forEach(a => {
+        if (a.email.toLowerCase() === loggedInEmail.toLowerCase()) return;
+        const roleTag = a.isSuperAdmin ? ' (Super Admin)' : '';
+        const statusTag = a.status === 'Suspended' ? ' [Suspended]' : '';
+        select.innerHTML += `<option value="${esc(a.email)}">👤 ${esc(a.name)}${roleTag}${statusTag} — ${esc(a.email)}</option>`;
+      });
+      if (Array.from(select.options).some(opt => opt.value === previousVal)) select.value = previousVal;
+    }
+
+    async function handleSendAdminMessage(e) {
+      e.preventDefault();
+      const recipientEmail = document.getElementById('admin-msg-recipient').value;
+      const subject = document.getElementById('admin-msg-subject').value.trim();
+      const bodyText = document.getElementById('admin-msg-body').value.trim();
+      if (!bodyText) return;
+
+      const btn = document.getElementById('send-admin-msg-btn');
+      btn.disabled = true;
+      btn.innerText = 'Sending...';
+
+      const { data: res, error } = await db.rpc('send_admin_message', {
+        p_sender_email: loggedInEmail,
+        p_recipient_email: recipientEmail,
+        p_subject: subject,
+        p_message_body: bodyText
+      });
+
+      btn.disabled = false;
+      btn.innerText = '📤 Send Message';
+
+      if (!error && res && res.success) {
+        document.getElementById('admin-msg-subject').value = '';
+        document.getElementById('admin-msg-body').value = '';
+        showMessageModal('Message Sent', res.message, '💬');
+        refreshAdminData(true);
+      } else {
+        showMessageModal('Error', (res && res.message) || (error && error.message) || 'Could not send message.', '⚠️');
+      }
+    }
+
+    function renderAdminMessagesList() {
+      const container = document.getElementById('admin-messages-list');
+      if (!container) return;
+
+      const filterMode = document.getElementById('admin-msg-filter').value;
+      const filtered = allAdminMessagesData.filter(m => {
+        if (filterMode === 'INBOX') return !m.isFromMe;
+        if (filterMode === 'SENT') return m.isFromMe;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p style="color:#666; text-align:center; margin:12px 0;">No messages found in this view.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(m => {
+        const cardClasses = ['admin-msg-card', !m.isRead ? 'unread' : '', m.isFromMe ? 'sent-by-me' : ''].filter(Boolean).join(' ');
+        const directionBadge = m.isFromMe
+          ? `<span class="badge badge-completed">Sent to ${esc(m.recipientName)}</span>`
+          : `<span class="badge badge-admin">From ${esc(m.senderName)}</span>`;
+        const broadcastBadge = m.isBroadcast ? `<span class="badge badge-super-admin">📢 Broadcast</span>` : '';
+        const newBadge = !m.isRead ? `<span class="badge badge-new">NEW</span>` : '';
+        const replyBtnHtml = !m.isFromMe
+          ? `<button type="button" class="btn btn-outline btn-xs" onclick="replyToAdminMessage('${esc(m.senderEmail).replace(/'/g, "\\'")}', '${esc(m.subject).replace(/'/g, "\\'")}')">↩ Reply</button>`
+          : '';
+        const deleteMsgBtnHtml = (isCurrentAdminSuper && m.messageId)
+          ? `<button type="button" class="btn btn-danger btn-xs" onclick="confirmDeleteAdminMessage('${esc(m.messageId).replace(/'/g, "\\'")}')">🗑️ Delete</button>`
+          : '';
+
+        return `
+          <div class="${cardClasses}">
+            <div class="admin-msg-header">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                ${newBadge} ${directionBadge} ${broadcastBadge}
+                <strong style="color:#0a192f; font-size:14.5px;">${esc(m.subject)}</strong>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <small style="color:#5f6368;">${esc(m.timestamp)}</small>
+                ${replyBtnHtml} ${deleteMsgBtnHtml}
+              </div>
+            </div>
+            <div style="font-size:12px; color:#5f6368;">
+              <strong>Sender:</strong> ${esc(m.senderName)} (${esc(m.senderEmail)}) &bull; <strong>To:</strong> ${esc(m.recipientName)}
+            </div>
+            <div class="admin-msg-body">${esc(m.message)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function confirmDeleteAdminMessage(messageId) {
+      if (!isCurrentAdminSuper) return;
+      showConfirmModal({
+        title: 'Delete Chat Message',
+        message: 'Are you sure you want to permanently delete this admin chat message?',
+        icon: '🗑️',
+        yesBtnClass: 'btn-danger',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('delete_admin_message', {
+            p_message_code: messageId,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) {
+            showMessageModal('Message Deleted', res.message, '🗑️');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || 'Failed to delete message.', '⚠️');
+          }
+        }
+      });
+    }
+
+    function replyToAdminMessage(senderEmail, originalSubject) {
+      const recipientSelect = document.getElementById('admin-msg-recipient');
+      const subjectInput = document.getElementById('admin-msg-subject');
+      const bodyInput = document.getElementById('admin-msg-body');
+      if (Array.from(recipientSelect.options).some(opt => opt.value.toLowerCase() === senderEmail.toLowerCase())) {
+        recipientSelect.value = senderEmail.toLowerCase();
+      }
+      subjectInput.value = originalSubject.startsWith('Re:') ? originalSubject : `Re: ${originalSubject}`;
+      bodyInput.focus();
+      document.getElementById('compose-admin-msg-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ========== ORDERS TABLE & ACTIONS ==========
+    function filterOrders() {
+      const query = document.getElementById('order-search').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('order-status-filter').value;
+
+      const filtered = allOrdersData.filter(o => {
+        const matchesStatus = statusFilter === 'ALL' || o.status === statusFilter;
+        const matchesQuery = !query ||
+          o.orderId.toLowerCase().includes(query) ||
+          o.name.toLowerCase().includes(query) ||
+          (o.email && o.email.toLowerCase().includes(query)) ||
+          o.phone.toLowerCase().includes(query) ||
+          o.service.toLowerCase().includes(query);
+        return matchesStatus && matchesQuery;
+      });
+
+      const tbody = document.getElementById('orders-tbody');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#666;">No matching orders found</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(order => {
+        const isPending = order.status === 'Pending';
+        const canComplete = Boolean(isCurrentAdminSuper || order.canComplete);
+        let badgeClass = 'badge-pending';
+        if (order.status === 'Completed') badgeClass = 'badge-completed';
+        if (order.status === 'Cancelled') badgeClass = 'badge-cancelled';
+
+        const statusCellHtml = `
+          <span class="badge ${badgeClass}">${esc(order.status)}</span>
+          ${(isPending && order.paymentNotice) ? '<br><span class="badge badge-notified">🔔 Notified</span>' : ''}
+        `;
+
+        let dutyBadgeClass = 'badge-standard';
+        let dutyShort = 'No Docs';
+        if (order.dutyType === 'upload_only') { dutyBadgeClass = 'badge-doc'; dutyShort = 'Docs Only (No Correction)'; }
+        else if (order.dutyType === 'correction') { dutyBadgeClass = 'badge-correction'; dutyShort = 'Docs + Correction'; }
+
+        const serviceCellHtml = `
+          <div><strong>${esc(order.service)}</strong></div>
+          <div style="margin-top:4px;"><span class="badge ${dutyBadgeClass}" style="font-size:11px;">${dutyShort}</span></div>
+        `;
+
+        const userDocsCount = Array.isArray(order.userDocs) ? order.userDocs.length : 0;
+        const viewCustomerDocsBtn = userDocsCount > 0
+          ? `<button type="button" class="btn btn-outline btn-xs" onclick="openViewDocsModal(${order.rowIndex}, 'user')">📄 View Docs <span class="doc-count-tag">${userDocsCount}</span></button>`
+          : '';
+        const userCommentHtml = order.userComments
+          ? `<div class="comment-bubble user-comment"><strong>Customer Note:</strong> ${esc(order.userComments)}</div>`
+          : '';
+        const customerDocsColHtml = (viewCustomerDocsBtn || userCommentHtml) ? `${viewCustomerDocsBtn}${userCommentHtml}` : '<span style="color:#888;">—</span>';
+
+        const viewNoticeBtn = order.paymentNotice
+          ? `<button type="button" class="btn btn-warning btn-xs" onclick="openViewNoticeModal(${order.rowIndex})">🔔 View Notice</button>`
+          : '';
+        const correctedDocsCount = Array.isArray(order.correctedDocs) ? order.correctedDocs.length : 0;
+        const viewCorrectedDocsBtn = correctedDocsCount > 0
+          ? `<button type="button" class="btn btn-success btn-xs" onclick="openViewDocsModal(${order.rowIndex}, 'corrected')">✅ View Docs <span class="doc-count-tag">${correctedDocsCount}</span></button>`
+          : '';
+        const adminNoticeAndDocsBtns = (viewNoticeBtn || viewCorrectedDocsBtn)
+          ? `<div class="cell-btn-group">${viewNoticeBtn}${viewCorrectedDocsBtn}</div>`
+          : '';
+
+        let correctedPendingNote = (correctedDocsCount === 0 && order.needsCorrection)
+          ? '<small style="color:#b06000; display:block; margin-top:4px;">Pending corrected doc</small>'
+          : '';
+        const adminCommentHtml = order.adminComments
+          ? `<div class="comment-bubble admin-comment"><strong>Admin Note:</strong> ${esc(order.adminComments)}</div>`
+          : '';
+        const adminDocsColHtml = (adminNoticeAndDocsBtns || correctedPendingNote || adminCommentHtml)
+          ? `${adminNoticeAndDocsBtns}${correctedPendingNote}${adminCommentHtml}`
+          : '<span style="color:#888;">—</span>';
+
+        let actionButtonsHtml = '—';
+        if (isPending) {
+          if (canComplete) {
+            const notifyBtnLabel = order.paymentNotice ? '🔔 Re-send Notice' : '🔔 Notify Customer';
+            const completeBtnLabel = order.needsCorrection
+              ? 'Complete & Upload Doc'
+              : (order.requiresDocs ? 'Complete & Comment' : 'Complete');
+
+            actionButtonsHtml = `
+              <div style="display:flex; flex-direction:column; gap:5px;">
+                <button class="btn btn-warning btn-xs" onclick="openNotifyCustomerModal(${order.rowIndex})">${notifyBtnLabel}</button>
+                <button class="btn btn-success btn-xs" onclick="onAdminCompleteClick(${order.rowIndex})">${completeBtnLabel}</button>
+                <button class="btn btn-danger btn-xs" onclick="confirmChangeStatus(${order.rowIndex}, 'Cancelled')">Cancel</button>
+              </div>
+            `;
+          } else {
+            actionButtonsHtml = `
+              <span class="badge badge-locked" title="Assigned to admins with '${esc(order.dutyLabel)}' duty or Super Admin">
+                🔒 Outside Your Duty
+              </span>
+            `;
+          }
+        } else if (order.status === 'Completed') {
+          const completedBtns = [];
+          if (order.requiresDocs && canComplete) {
+            const editBtnLabel = order.needsCorrection ? '+ Add Doc / Comment' : 'Edit Comment';
+            completedBtns.push(`<button class="btn btn-outline btn-xs" onclick="openCompleteOrderModal(${order.rowIndex})">${editBtnLabel}</button>`);
+          }
+          if (isCurrentAdminSuper) {
+            completedBtns.push(`<button class="btn btn-danger btn-xs" onclick="confirmDeleteCompletedOrder(${order.rowIndex})">🗑️ Delete</button>`);
+          }
+          if (completedBtns.length > 0) {
+            actionButtonsHtml = `<div style="display:flex; flex-direction:column; gap:5px;">${completedBtns.join('')}</div>`;
+          }
+        }
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${esc(order.orderId)}</strong></td>
+            <td>${esc(order.timestamp)}</td>
+            <td>${esc(order.name)}</td>
+            <td><div>${esc(order.email || '—')}</div><small style="color:#666;">${esc(order.phone || '')}</small></td>
+            <td>${serviceCellHtml}</td>
+            <td>TZS ${Number(order.price).toLocaleString()}</td>
+            <td>${customerDocsColHtml}</td>
+            <td>${adminDocsColHtml}</td>
+            <td>${statusCellHtml}</td>
+            <td>${actionButtonsHtml}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function confirmDeleteCompletedOrder(rowIndex) {
+      if (!isCurrentAdminSuper) return;
+      const order = allOrdersData.find(o => o.rowIndex === Number(rowIndex));
+      if (!order) return;
+
+      showConfirmModal({
+        title: 'Delete Completed Order',
+        message: `Are you sure you want to delete completed order "${order.orderId}" (${order.name})?`,
+        icon: '🗑️',
+        yesBtnClass: 'btn-danger',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('delete_completed_order_silently', {
+            p_order_id: rowIndex,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) {
+            showMessageModal('Order Removed', res.message, '🗑️');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || 'Failed to delete order.', '⚠️');
+          }
+        }
+      });
+    }
+
+    // ========== SEND / RE-SEND PAYMENT NOTICE (DUTY-RESTRICTED) ==========
+    function openNotifyCustomerModal(rowIndex) {
+      const order = allOrdersData.find(o => o.rowIndex === Number(rowIndex));
+      if (!order) return;
+
+      const canHandleOrder = Boolean(isCurrentAdminSuper || order.canComplete);
+      if (!canHandleOrder) {
+        showMessageModal(
+          'Duty Restricted',
+          `Your admin role does not include "${order.dutyLabel}" orders. You can view the notice and documents, but cannot send or re-send notices.`,
+          '🔒'
+        );
+        return;
+      }
+
+      activeOrderToNotify = order;
+      document.getElementById('notify-modal-err').innerText = '';
+      document.getElementById('notify-order-summary').innerHTML =
+        `<strong>Order:</strong> ${esc(order.orderId)} &bull; <strong>Customer:</strong> ${esc(order.name)} (${esc(order.email)})<br>` +
+        `<strong>Service:</strong> ${esc(order.service)} &bull; <strong>Amount Due:</strong> TZS ${Number(order.price).toLocaleString()}`;
+
+      const prevBox = document.getElementById('notify-previous-box');
+      if (order.paymentNotice) {
+        prevBox.innerHTML = `
+          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:8px 10px; font-size:12.5px; color:#78350f;">
+            <strong>Previously Sent${order.noticeSentAt ? ' (' + esc(order.noticeSentAt) + ')' : ''}:</strong>
+            <div style="margin-top:3px; white-space:pre-wrap;">${esc(order.paymentNotice)}</div>
+          </div>
+        `;
+        prevBox.classList.remove('hidden');
+        document.getElementById('notify-customer-message').value = order.paymentNotice;
+      } else {
+        prevBox.classList.add('hidden');
+        applyNotifyTemplate('pay');
+      }
+
+      document.getElementById('notify-customer-modal').classList.remove('hidden');
+    }
+
+    function applyNotifyTemplate(type) {
+      if (!activeOrderToNotify) return;
+      const o = activeOrderToNotify;
+      const priceText = `TZS ${Number(o.price).toLocaleString()}`;
+      const textarea = document.getElementById('notify-customer-message');
+      textarea.value = type === 'ready'
+        ? `Hello ${o.name}, your order ${o.orderId} (${o.service}) is ready. Please pay ${priceText} to get your order.`
+        : `Please pay ${priceText} to get your order (${o.orderId} - ${o.service}). Once payment is received, we will complete and finalize your order.`;
+    }
+
+    function closeNotifyCustomerModal() {
+      activeOrderToNotify = null;
+      document.getElementById('notify-customer-modal').classList.add('hidden');
+    }
+
+    async function submitCustomerNotification() {
+      if (!activeOrderToNotify) return;
+
+      const canHandleOrder = Boolean(isCurrentAdminSuper || activeOrderToNotify.canComplete);
+      if (!canHandleOrder) {
+        closeNotifyCustomerModal();
+        showMessageModal('Duty Restricted', 'You cannot send or re-send notices outside your assigned duty.', '🔒');
+        return;
+      }
+
+      const msg = document.getElementById('notify-customer-message').value.trim();
+      const errEl = document.getElementById('notify-modal-err');
+      errEl.innerText = '';
+      if (!msg) {
+        errEl.innerText = 'Please enter a notification message before sending.';
+        return;
+      }
+
+      const btn = document.getElementById('submit-notify-customer-btn');
+      btn.disabled = true;
+      btn.innerText = 'Sending...';
+
+      const { data: res, error } = await db.rpc('send_customer_payment_notice', {
+        p_order_id: activeOrderToNotify.rowIndex,
+        p_notice_message: msg,
+        p_admin_email: loggedInEmail
+      });
+
+      btn.disabled = false;
+      btn.innerText = '🔔 Send Notification';
+
+      if (!error && res && res.success) {
+        closeNotifyCustomerModal();
+        showMessageModal('Notification Sent', res.message, '🔔');
+        refreshAdminData(true);
+      } else {
+        errEl.innerText = (res && res.message) || (error && error.message) || 'Failed to send notification.';
+      }
+    }
+
+    // ========== COMPLETE ORDER FLOW ==========
+    function onAdminCompleteClick(rowIndex) {
+      const order = allOrdersData.find(o => o.rowIndex === Number(rowIndex));
+      if (!order) return;
+      if (!isCurrentAdminSuper && !order.canComplete) {
+        showMessageModal('Duty Restricted', `Your admin role does not include "${order.dutyLabel}" orders.`, '🔒');
+        return;
+      }
+      if (order.requiresDocs) {
+        openCompleteOrderModal(order.rowIndex);
+      } else {
+        const noticeHint = order.paymentNotice ? '' : ' (Note: You have not sent a payment notification for this order yet.)';
+        confirmChangeStatus(order.rowIndex, 'Completed', noticeHint);
+      }
+    }
+
+    function openCompleteOrderModal(rowIndex) {
+      const order = allOrdersData.find(o => o.rowIndex === Number(rowIndex));
+      if (!order) return;
+      if (!isCurrentAdminSuper && !order.canComplete) return;
+
+      activeOrderToComplete = order;
+      selectedAdminCorrectedFiles = [];
+      renderSelectedFilesList('admin-selected-files-list', selectedAdminCorrectedFiles, 'removeAdminSelectedFile');
+      document.getElementById('complete-modal-err').innerText = '';
+
+      document.getElementById('complete-modal-title').innerText = order.needsCorrection
+        ? 'Complete Service & Upload Corrected Document(s)'
+        : 'Complete Document Service & Write Comments';
+
+      document.getElementById('complete-order-summary').innerHTML =
+        `<strong>Order:</strong> ${esc(order.orderId)} &bull; <strong>Customer:</strong> ${esc(order.name)}<br>` +
+        `<strong>Service:</strong> ${esc(order.service)} &bull; <strong>Price:</strong> TZS ${Number(order.price).toLocaleString()}`;
+
+      const noticeStatusBox = document.getElementById('complete-modal-notice-status');
+      noticeStatusBox.innerHTML = order.paymentNotice
+        ? `<div style="background:#e6f4ea; border:1px solid #b7dfc1; border-radius:6px; padding:8px 10px; font-size:12.5px; color:#137333;">✅ <strong>Customer Notified:</strong> "${esc(order.paymentNotice)}"</div>`
+        : `<div style="background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:8px 10px; font-size:12.5px; color:#92400e; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;"><span>⚠️ No payment notification sent yet.</span><button type="button" class="btn btn-warning btn-xs" onclick="switchCompleteToNotify(${order.rowIndex})">🔔 Notify Customer First</button></div>`;
+
+      const userDocsContainer = document.getElementById('complete-modal-user-docs');
+      const hasUserDocs = order.userDocs && order.userDocs.length > 0;
+      const hasUserComment = Boolean(order.userComments);
+      userDocsContainer.innerHTML = (hasUserDocs || hasUserComment) ? `
+        <div style="background:#f4f7fb; padding:10px 12px; border-radius:8px; border:1px solid #d7e2f0;">
+          ${hasUserDocs ? `<strong style="font-size:13px; color:#0a192f; display:block; margin-bottom:6px;">Customer's Uploaded Documents (${order.userDocs.length}):</strong><div style="margin-bottom:${hasUserComment ? '8px' : '0'};">${renderDocLinksHtml(order.userDocs, false)}</div>` : ''}
+          ${hasUserComment ? `<strong style="font-size:13px; color:#0a192f; display:block; margin-bottom:4px;">Customer's Comments:</strong><div style="font-size:13px; color:#202124; background:#ffffff; padding:8px 10px; border-radius:6px; border:1px solid #dce3ec; white-space:pre-wrap;">${esc(order.userComments)}</div>` : ''}
+        </div>
+      ` : '';
+
+      const uploadSection = document.getElementById('complete-modal-upload-section');
+      const submitBtn = document.getElementById('submit-complete-order-btn');
+
+      if (order.needsCorrection) {
+        uploadSection.classList.remove('hidden');
+        submitBtn.innerText = 'Upload & Mark Completed';
+        const reqStar = document.getElementById('corrected-doc-req-star');
+        if (!order.correctedDocs || order.correctedDocs.length === 0) reqStar.classList.remove('hidden');
+        else reqStar.classList.add('hidden');
+      } else {
+        uploadSection.classList.add('hidden');
+        submitBtn.innerText = 'Save & Mark Completed';
+      }
+
+      document.getElementById('admin-completion-comments').value = order.adminComments || '';
+      document.getElementById('complete-order-modal').classList.remove('hidden');
+    }
+
+    function switchCompleteToNotify(rowIndex) {
+      closeCompleteOrderModal();
+      openNotifyCustomerModal(rowIndex);
+    }
+
+    function closeCompleteOrderModal() {
+      activeOrderToComplete = null;
+      selectedAdminCorrectedFiles = [];
+      document.getElementById('complete-order-modal').classList.add('hidden');
+    }
+
+    async function submitCompleteOrderWithDocs() {
+      if (!activeOrderToComplete) return;
+
+      const errEl = document.getElementById('complete-modal-err');
+      errEl.innerText = '';
+
+      const needsAtLeastOneDoc = activeOrderToComplete.needsCorrection &&
+        (!activeOrderToComplete.correctedDocs || activeOrderToComplete.correctedDocs.length === 0);
+
+      if (needsAtLeastOneDoc && selectedAdminCorrectedFiles.length === 0) {
+        errEl.innerText = 'Please upload at least one corrected document for the customer.';
+        return;
+      }
+
+      const btn = document.getElementById('submit-complete-order-btn');
+      btn.disabled = true;
+      btn.innerText = selectedAdminCorrectedFiles.length > 0 ? 'Uploading & Saving...' : 'Saving...';
+
+      try {
+        let uploadedCorrected = [];
+        if (activeOrderToComplete.needsCorrection && selectedAdminCorrectedFiles.length > 0) {
+          uploadedCorrected = await uploadFilesToSupabase(
+            selectedAdminCorrectedFiles,
+            'corrected-documents',
+            `${activeOrderToComplete.orderId}_CORRECTED`
+          );
+        }
+
+        const adminCommentsVal = document.getElementById('admin-completion-comments').value.trim();
+
+        const { data: res, error } = await db.rpc('complete_order_with_docs', {
+          p_order_id: activeOrderToComplete.rowIndex,
+          p_corrected_files: uploadedCorrected,
+          p_admin_comments: adminCommentsVal,
+          p_admin_email: loggedInEmail
+        });
+
+        btn.disabled = false;
+        btn.innerText = activeOrderToComplete.needsCorrection ? 'Upload & Mark Completed' : 'Save & Mark Completed';
+
+        if (!error && res && res.success) {
+          const hadCorrection = activeOrderToComplete.needsCorrection;
+          closeCompleteOrderModal();
+          showMessageModal(
+            'Order Completed',
+            hadCorrection
+              ? 'The service is completed and your corrected document(s) and comments are now visible to the customer.'
+              : 'The service is completed and your comments have been saved for the customer.',
+            '✅'
+          );
+          refreshAdminData(true);
+        } else {
+          errEl.innerText = (res && res.message) || (error && error.message) || 'Failed to complete order.';
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = activeOrderToComplete.needsCorrection ? 'Upload & Mark Completed' : 'Save & Mark Completed';
+        errEl.innerText = err.message;
+      }
+    }
+
+    function confirmChangeStatus(rowIndex, newStatus, extraNote = '') {
+      showConfirmModal({
+        title: 'Update Order Status',
+        message: `Are you sure you want to save this order status as "${newStatus}"?${extraNote}`,
+        icon: '📋',
+        yesBtnClass: newStatus === 'Completed' ? 'btn-success' : 'btn-danger',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('update_order_status', {
+            p_order_id: rowIndex,
+            p_new_status: newStatus,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) {
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to update status', '⚠️');
+          }
+        }
+      });
+    }
+
+    // ========== ADMIN SERVICES (WITH SUPER ADMIN EDIT & APPROVAL) ==========
+    function getServiceDocModeValue(service) {
+      if (!service.requiresDocs) return 'none';
+      return service.needsCorrection ? 'correction' : 'upload_only';
+    }
+
+    function parseDocModeSelection(modeVal) {
+      if (modeVal === 'correction') return { requiresDocs: true, needsCorrection: true };
+      if (modeVal === 'upload_only') return { requiresDocs: true, needsCorrection: false };
+      return { requiresDocs: false, needsCorrection: false };
+    }
+
+    function renderAdminServicesTable(services) {
+      const tbody = document.getElementById('admin-services-tbody');
+      const regAdminNote = document.getElementById('regular-admin-service-note');
+      const superPendingBanner = document.getElementById('super-admin-pending-services-banner');
+      const pendingCount = (services || []).filter(s => s.approvalStatus === 'Pending').length;
+
+      if (regAdminNote) regAdminNote.classList.toggle('hidden', isCurrentAdminSuper);
+      if (superPendingBanner) superPendingBanner.classList.toggle('hidden', !(isCurrentAdminSuper && pendingCount > 0));
+
+      tbody.innerHTML = '';
+      if (!services || services.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#666;">No services added yet</td></tr>`;
+        return;
+      }
+
+      services.forEach(s => {
+        const currentMode = getServiceDocModeValue(s);
+        const status = s.approvalStatus || 'Approved';
+
+        let approvalBadgeHtml = `<span class="badge badge-completed">✅ Approved</span>`;
+        if (status === 'Pending') approvalBadgeHtml = `<span class="badge badge-pending">⏳ Pending Approval</span>`;
+        else if (status === 'Rejected') approvalBadgeHtml = `<span class="badge badge-cancelled">❌ Rejected</span>`;
+
+        const canEditDocSetting = isCurrentAdminSuper || status !== 'Approved';
+        const docSettingHtml = canEditDocSetting
+          ? `<select style="margin:0; padding:6px 8px; font-size:13px; min-width:195px;" onchange="onAdminChangeServiceDocMode(${s.rowIndex}, this.value)">
+               <option value="none" ${currentMode === 'none' ? 'selected' : ''}>No Documents (Standard)</option>
+               <option value="upload_only" ${currentMode === 'upload_only' ? 'selected' : ''}>Docs Only (No Correction)</option>
+               <option value="correction" ${currentMode === 'correction' ? 'selected' : ''}>Docs + Correction Required</option>
+             </select>`
+          : `<span style="font-size:12.5px; color:#444;">${currentMode === 'correction' ? 'Docs + Correction' : (currentMode === 'upload_only' ? 'Docs Only' : 'Standard')}</span>`;
+
+        const canDelete = isCurrentAdminSuper || (status !== 'Approved' && (s.addedBy || '').toLowerCase().includes(loggedInEmail.toLowerCase()));
+
+        let actionBtns = [];
+        if (isCurrentAdminSuper) {
+          if (status === 'Pending') {
+            actionBtns.push(`<button class="btn btn-success btn-xs" onclick="confirmApproveService(${s.rowIndex}, 'Approved')">✓ Approve</button>`);
+            actionBtns.push(`<button class="btn btn-warning btn-xs" onclick="confirmApproveService(${s.rowIndex}, 'Rejected')">✕ Reject</button>`);
+          } else if (status === 'Rejected') {
+            actionBtns.push(`<button class="btn btn-success btn-xs" onclick="confirmApproveService(${s.rowIndex}, 'Approved')">✓ Approve</button>`);
+          }
+          actionBtns.push(`<button class="btn btn-outline btn-xs" onclick="openEditServiceModal(${s.rowIndex})">✏️ Edit</button>`);
+        }
+        if (canDelete) {
+          actionBtns.push(`<button class="btn btn-danger btn-xs" onclick="confirmDeleteService(${s.rowIndex})">Delete</button>`);
+        }
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${esc(s.name)}</strong></td>
+            <td>${esc(s.description)}</td>
+            <td>TZS ${Number(s.price).toLocaleString()}</td>
+            <td>${docSettingHtml}</td>
+            <td>${approvalBadgeHtml}</td>
+            <td><small style="color:#5f6368;">${esc(s.addedBy || '—')}</small></td>
+            <td style="white-space:nowrap;"><div style="display:flex; flex-wrap:wrap; gap:5px;">${actionBtns.length > 0 ? actionBtns.join('') : '<span style="color:#888;">—</span>'}</div></td>
+          </tr>
+        `;
+      });
+    }
+
+    function openEditServiceModal(rowIndex) {
+      if (!isCurrentAdminSuper) return;
+      const srv = servicesData.find(s => s.rowIndex === Number(rowIndex));
+      if (!srv) return;
+
+      activeServiceForEdit = srv;
+      const statusText = srv.approvalStatus || 'Approved';
+      const addedByText = srv.addedBy ? `Added by ${esc(srv.addedBy)} • ` : '';
+      document.getElementById('edit-service-summary').innerHTML = `${addedByText}Status: <strong>${esc(statusText)}</strong>`;
+      document.getElementById('edit-srv-name-input').value = srv.name || '';
+      document.getElementById('edit-srv-desc-input').value = srv.description || '';
+      document.getElementById('edit-srv-price-input').value = Number(srv.price) || 0;
+      document.getElementById('edit-srv-doc-mode-input').value = getServiceDocModeValue(srv);
+      document.getElementById('edit-service-modal').classList.remove('hidden');
+    }
+
+    function closeEditServiceModal() {
+      activeServiceForEdit = null;
+      document.getElementById('edit-service-modal').classList.add('hidden');
+    }
+
+    function confirmUpdateServiceDetails(e) {
+      e.preventDefault();
+      if (!isCurrentAdminSuper || !activeServiceForEdit) return;
+
+      const newName = document.getElementById('edit-srv-name-input').value.trim();
+      const newDesc = document.getElementById('edit-srv-desc-input').value.trim();
+      const newPrice = Number(document.getElementById('edit-srv-price-input').value);
+      const docMode = document.getElementById('edit-srv-doc-mode-input').value;
+      const targetRowIndex = activeServiceForEdit.rowIndex;
+
+      showConfirmModal({
+        title: 'Save Service Changes',
+        message: `Are you sure you want to save changes to "${newName}"?`,
+        icon: '💾',
+        yesBtnClass: 'btn-success',
+        onYes: async () => {
+          const btn = document.getElementById('save-edit-service-btn');
+          btn.disabled = true;
+          btn.innerText = 'Saving...';
+          const { requiresDocs, needsCorrection } = parseDocModeSelection(docMode);
+
+          const { data: res, error } = await db.rpc('update_service_details', {
+            p_service_id: targetRowIndex,
+            p_name: newName,
+            p_description: newDesc,
+            p_price: newPrice,
+            p_requires_docs: requiresDocs,
+            p_needs_correction: needsCorrection,
+            p_admin_email: loggedInEmail
+          });
+
+          btn.disabled = false;
+          btn.innerText = 'Save Changes';
+          closeEditServiceModal();
+
+          if (!error && res && res.success) {
+            showMessageModal('Service Updated', res.message, '✅');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to update service.', '⚠️');
+          }
+        }
+      });
+    }
+
+    function confirmApproveService(rowIndex, decision) {
+      if (!isCurrentAdminSuper) return;
+      const srv = servicesData.find(s => s.rowIndex === Number(rowIndex));
+      const srvName = srv ? srv.name : 'this service';
+      const isApprove = decision === 'Approved';
+
+      showConfirmModal({
+        title: isApprove ? 'Approve Service' : 'Reject Service',
+        message: isApprove
+          ? `Approve "${srvName}" so it appears in the public/customer service list?`
+          : `Reject "${srvName}" so it stays hidden from customers?`,
+        icon: isApprove ? '✅' : '⚠️',
+        yesBtnClass: isApprove ? 'btn-success' : 'btn-warning',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('approve_service', {
+            p_service_id: rowIndex,
+            p_decision: decision,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) {
+            showMessageModal(isApprove ? 'Service Approved' : 'Service Rejected', res.message, isApprove ? '✅' : 'ℹ️');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || 'Action failed.', '⚠️');
+          }
+        }
+      });
+    }
+
+    async function onAdminChangeServiceDocMode(rowIndex, newMode) {
+      const { requiresDocs, needsCorrection } = parseDocModeSelection(newMode);
+      const { data: res, error } = await db.rpc('update_service_doc_settings', {
+        p_service_id: rowIndex,
+        p_requires_docs: requiresDocs,
+        p_needs_correction: needsCorrection,
+        p_admin_email: loggedInEmail
+      });
+      if (error || !res || !res.success) {
+        showMessageModal('Error', (res && res.message) || 'Failed to update service setting.', '⚠️');
+      }
+      refreshAdminData(true);
+    }
+
+    function confirmAddService(e) {
+      e.preventDefault();
+      const serviceName = document.getElementById('new-srv-name').value.trim();
+      const approvalNote = isCurrentAdminSuper
+        ? ''
+        : ' Since you are not the Super Admin, it will be saved as Pending until approved by the Super Admin.';
+
+      showConfirmModal({
+        title: 'Save Service',
+        message: `Are you sure you want to save "${serviceName}"?${approvalNote}`,
+        icon: '💾',
+        yesBtnClass: 'btn-success',
+        onYes: async () => {
+          const btn = document.getElementById('add-srv-btn');
+          btn.disabled = true;
+          btn.innerText = 'Saving...';
+          const docMode = document.getElementById('new-srv-doc-mode').value;
+          const { requiresDocs, needsCorrection } = parseDocModeSelection(docMode);
+
+          const { data: res, error } = await db.rpc('add_service', {
+            p_name: document.getElementById('new-srv-name').value.trim(),
+            p_description: document.getElementById('new-srv-desc').value.trim(),
+            p_price: Number(document.getElementById('new-srv-price').value),
+            p_requires_docs: requiresDocs,
+            p_needs_correction: needsCorrection,
+            p_admin_email: loggedInEmail
+          });
+
+          btn.disabled = false;
+          btn.innerText = '+ Save Service';
+
+          if (!error && res && res.success) {
+            e.target.reset();
+            showMessageModal(res.pendingApproval ? 'Submitted for Approval' : 'Service Added', res.message, res.pendingApproval ? '⏳' : '✅');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to save service', '⚠️');
+          }
+        }
+      });
+    }
+
+    function confirmDeleteService(rowIndex) {
+      const srv = servicesData.find(s => s.rowIndex === Number(rowIndex));
+      const serviceName = srv ? srv.name : 'this service';
+
+      showConfirmModal({
+        title: 'Delete Service',
+        message: `Are you sure you want to delete "${serviceName}"?`,
+        icon: '🗑️',
+        yesBtnClass: 'btn-danger',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('delete_service', {
+            p_service_id: rowIndex,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) refreshAdminData(true);
+          else showMessageModal('Error', (res && res.message) || 'Failed to delete service', '⚠️');
+        }
+      });
+    }
+
+    // ========== MANAGE USERS (SUPER ADMIN) ==========
+    function renderUsersTable() {
+      const tbody = document.getElementById('admin-users-tbody');
+      if (!tbody) return;
+
+      const list = allUsersData || [];
+      document.getElementById('users-stat-total').innerText = list.length;
+      document.getElementById('users-stat-active').innerText = list.filter(u => u.status === 'Active').length;
+      document.getElementById('users-stat-suspended').innerText = list.filter(u => u.status === 'Suspended').length;
+
+      const query = (document.getElementById('user-search-input').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('user-status-filter').value;
+
+      const filtered = list.filter(u => {
+        const matchesStatus = statusFilter === 'ALL' || u.status === statusFilter;
+        const matchesQuery = !query || u.email.toLowerCase().includes(query) || (u.name && u.name.toLowerCase().includes(query));
+        return matchesStatus && matchesQuery;
+      });
+
+      tbody.innerHTML = '';
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#666;">No matching users found</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(u => {
+        const originalIdx = allUsersData.indexOf(u);
+        const isSuspended = u.status === 'Suspended';
+        const statusBadge = isSuspended ? `<span class="badge badge-cancelled">Suspended</span>` : `<span class="badge badge-completed">Active</span>`;
+        const toggleBtn = isSuspended
+          ? `<button class="btn btn-success btn-xs" onclick="confirmToggleUserStatus(${originalIdx}, 'Active')">Activate</button>`
+          : `<button class="btn btn-warning btn-xs" onclick="confirmToggleUserStatus(${originalIdx}, 'Suspended')">Suspend</button>`;
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${esc(u.name || '—')}</strong></td>
+            <td>${esc(u.email)}</td>
+            <td>${esc(u.createdAt)}</td>
+            <td><strong>${u.orderCount}</strong></td>
+            <td>${statusBadge}</td>
+            <td style="white-space:nowrap;">
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                ${toggleBtn}
+                <button class="btn btn-outline btn-xs" onclick="openResetUserPassModal(${originalIdx})">Reset Password</button>
+                <button class="btn btn-danger btn-xs" onclick="confirmDeleteUser(${originalIdx})">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function confirmAdminAddUser(e) {
+      e.preventDefault();
+      if (!isCurrentAdminSuper) return;
+      const name = document.getElementById('new-user-name').value.trim();
+      const email = document.getElementById('new-user-email').value.trim();
+
+      showConfirmModal({
+        title: 'Create User Account',
+        message: `Are you sure you want to register user "${name}" (${email})?`,
+        icon: '👤',
+        yesBtnClass: 'btn-success',
+        onYes: async () => {
+          const btn = document.getElementById('admin-add-user-btn');
+          btn.disabled = true;
+          btn.innerText = 'Creating...';
+
+          const { data: res, error } = await db.rpc('admin_add_user', {
+            p_name: name,
+            p_email: email,
+            p_password: document.getElementById('new-user-pass').value,
+            p_admin_email: loggedInEmail
+          });
+
+          btn.disabled = false;
+          btn.innerText = '+ Create User';
+          if (!error && res && res.success) {
+            e.target.reset();
+            showMessageModal('User Created', res.message, '✅');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || 'Failed to create user.', '⚠️');
+          }
+        }
+      });
+    }
+
+    function confirmToggleUserStatus(idx, targetStatus) {
+      const user = allUsersData[idx];
+      if (!user) return;
+      const isSuspending = targetStatus === 'Suspended';
+
+      showConfirmModal({
+        title: isSuspending ? 'Suspend User' : 'Activate User',
+        message: isSuspending ? `Suspend "${user.email}"?` : `Re-activate "${user.email}"?`,
+        icon: isSuspending ? '⚠️' : '✅',
+        yesBtnClass: isSuspending ? 'btn-warning' : 'btn-success',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('toggle_user_status', {
+            p_user_id: user.rowIndex,
+            p_new_status: targetStatus,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) {
+            showMessageModal('User Status Updated', res.message, '✅');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || 'Failed to update user status.', '⚠️');
+          }
+        }
+      });
+    }
+
+    function openResetUserPassModal(idx) {
+      const user = allUsersData[idx];
+      if (!user) return;
+      activeUserForPassReset = user;
+      document.getElementById('reset-user-pass-summary').innerText = `Set a new password for ${user.email}:`;
+      document.getElementById('admin-new-user-pass-input').value = '';
+      document.getElementById('reset-user-pass-modal').classList.remove('hidden');
+    }
+
+    function closeResetUserPassModal() {
+      activeUserForPassReset = null;
+      document.getElementById('reset-user-pass-modal').classList.add('hidden');
+    }
+
+    async function submitAdminResetUserPassword(e) {
+      e.preventDefault();
+      if (!activeUserForPassReset) return;
+      const newPass = document.getElementById('admin-new-user-pass-input').value;
+      const btn = document.getElementById('admin-reset-user-pass-btn');
+      btn.disabled = true;
+      btn.innerText = 'Updating...';
+
+      const { data: res, error } = await db.rpc('admin_reset_user_password', {
+        p_user_id: activeUserForPassReset.rowIndex,
+        p_new_password: newPass,
+        p_admin_email: loggedInEmail
+      });
+
+      btn.disabled = false;
+      btn.innerText = 'Update Password';
+      closeResetUserPassModal();
+
+      if (!error && res && res.success) showMessageModal('Password Updated', res.message, '✅');
+      else showMessageModal('Error', (res && res.message) || 'Failed to reset password.', '⚠️');
+    }
+
+    function confirmDeleteUser(idx) {
+      const user = allUsersData[idx];
+      if (!user) return;
+      showConfirmModal({
+        title: 'Delete User',
+        message: `Are you sure you want to permanently delete user "${user.email}"?`,
+        icon: '🗑️',
+        yesBtnClass: 'btn-danger',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('delete_user_account', {
+            p_user_id: user.rowIndex,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) {
+            showMessageModal('User Deleted', res.message, '🗑️');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || 'Failed to delete user.', '⚠️');
+          }
+        }
+      });
+    }
+
+    // ========== MANAGE ADMINS & DUTY ROLES ==========
+    function getCheckedDuties(checkboxName) {
+      return Array.from(document.querySelectorAll(`input[name="${checkboxName}"]:checked`)).map(cb => cb.value);
+    }
+
+    function renderAdminAdminsTable(admins) {
+      const tbody = document.getElementById('admin-admins-tbody');
+      const noteEl = document.getElementById('admin-delete-permission-note');
+      const addAdminCard = document.getElementById('add-admin-card');
+      const regularNoticeCard = document.getElementById('regular-admin-notice-card');
+
+      if (addAdminCard && regularNoticeCard) {
+        addAdminCard.classList.toggle('hidden', !isCurrentAdminSuper);
+        regularNoticeCard.classList.toggle('hidden', isCurrentAdminSuper);
+      }
+
+      tbody.innerHTML = '';
+      if (noteEl) {
+        noteEl.innerText = isCurrentAdminSuper
+          ? 'Click any duty pill (+ / ✓) to increase or decrease an admin’s order completion duties.'
+          : 'View-only directory. Only the Super Admin can manage admin accounts and order duties.';
+      }
+
+      if (!admins || admins.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#666;">No admins found</td></tr>`;
+        return;
+      }
+
+      admins.forEach((a, idx) => {
+        const isSelf = a.email.toLowerCase() === loggedInEmail.toLowerCase();
+        const isSuspended = a.status === 'Suspended';
+        const allowed = Array.isArray(a.allowedDuties) ? a.allowedDuties : [];
+
+        const roleBadgeHtml = a.isSuperAdmin
+          ? `<span class="badge badge-super-admin">👑 Super Admin</span>`
+          : `<span class="badge badge-admin">Admin</span>`;
+
+        let dutiesCellHtml = '';
+        if (a.isSuperAdmin) {
+          dutiesCellHtml = `<span class="badge badge-super-admin">👑 All Orders (Full Authority)</span>`;
+        } else if (isCurrentAdminSuper) {
+          const levelLabel = `<span class="duty-level-tag">${allowed.length} of 3 Duties Active (Click to Increase / Decrease):</span>`;
+          const pillsHtml = ALL_DUTY_KEYS.map(key => {
+            const meta = DUTY_META[key];
+            const isActive = allowed.includes(key);
+            const pillClass = isActive ? 'duty-toggle-pill active-duty' : 'duty-toggle-pill inactive-duty';
+            const prefix = isActive ? '✓' : '+';
+            return `<button type="button" class="${pillClass}" onclick="confirmToggleAdminDuty(${idx}, '${key}')">${prefix} ${esc(meta.shortLabel)}</button>`;
+          }).join('');
+          dutiesCellHtml = `${levelLabel}<div class="duty-pills-wrap">${pillsHtml}</div>`;
+        } else {
+          dutiesCellHtml = renderDutyBadgesHtml(allowed, false);
+        }
+
+        const statusBadgeHtml = isSuspended
+          ? `<span class="badge badge-cancelled">Suspended</span>`
+          : `<span class="badge badge-completed">Active</span>`;
+
+        let actionHtml = '';
+        if (isSelf) {
+          actionHtml = `<span class="badge badge-admin">Current Account</span>`;
+        } else if (a.isSuperAdmin) {
+          actionHtml = `<span style="color:#5f6368; font-size:12.5px; font-weight:600;">🔒 Protected</span>`;
+        } else if (isCurrentAdminSuper) {
+          const toggleStatusBtn = isSuspended
+            ? `<button class="btn btn-success btn-xs" onclick="confirmToggleAdminStatus(${idx}, 'Active')">Activate</button>`
+            : `<button class="btn btn-warning btn-xs" onclick="confirmToggleAdminStatus(${idx}, 'Suspended')">Suspend</button>`;
+
+          actionHtml = `
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              ${toggleStatusBtn}
+              <button class="btn btn-outline btn-xs" onclick="openEditAdminModal(${idx})">Edit</button>
+              <button class="btn btn-outline btn-xs" onclick="openResetAdminPassModal(${idx})">Reset Password</button>
+              <button class="btn btn-danger btn-xs" onclick="confirmDeleteAdmin(${idx})">Delete</button>
+            </div>
+          `;
+        } else {
+          actionHtml = `<span style="color:#888; font-size:12.5px;">—</span>`;
+        }
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${esc(a.name)}</strong></td>
+            <td>${esc(a.email)}</td>
+            <td>${roleBadgeHtml}</td>
+            <td>${dutiesCellHtml}</td>
+            <td>${statusBadgeHtml}</td>
+            <td style="white-space:nowrap;">${actionHtml}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function confirmToggleAdminDuty(adminIdx, dutyKey) {
+      if (!isCurrentAdminSuper) return;
+      const admin = allAdminsData[adminIdx];
+      if (!admin || admin.isSuperAdmin) return;
+      const meta = DUTY_META[dutyKey];
+      const currentDuties = Array.isArray(admin.allowedDuties) ? admin.allowedDuties.slice() : [];
+      const hasDuty = currentDuties.includes(dutyKey);
+      const updatedDuties = hasDuty ? currentDuties.filter(k => k !== dutyKey) : currentDuties.concat([dutyKey]);
+
+      showConfirmModal({
+        title: hasDuty ? 'Decrease Admin Duty' : 'Increase Admin Duty',
+        message: hasDuty
+          ? `Remove "${meta.fullLabel}" duty from admin "${admin.name}"?`
+          : `Add "${meta.fullLabel}" duty to admin "${admin.name}"?`,
+        icon: hasDuty ? '➖' : '➕',
+        yesBtnClass: hasDuty ? 'btn-warning' : 'btn-success',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('update_admin_duties', {
+            p_target_admin_id: admin.rowIndex,
+            p_new_duties: updatedDuties,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) {
+            showMessageModal('Admin Duties Updated', res.message, '✅');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || 'Failed to update admin duties.', '⚠️');
+          }
+        }
+      });
+    }
+
+    function confirmToggleAdminStatus(idx, targetStatus) {
+      if (!isCurrentAdminSuper) return;
+      const admin = allAdminsData[idx];
+      if (!admin || admin.isSuperAdmin) return;
+      const isSuspending = targetStatus === 'Suspended';
+
+      showConfirmModal({
+        title: isSuspending ? 'Suspend Admin' : 'Activate Admin',
+        message: isSuspending ? `Suspend admin "${admin.name}"?` : `Re-activate admin "${admin.name}"?`,
+        icon: isSuspending ? '⚠️' : '✅',
+        yesBtnClass: isSuspending ? 'btn-warning' : 'btn-success',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('toggle_admin_status', {
+            p_target_admin_id: admin.rowIndex,
+            p_new_status: targetStatus,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) {
+            showMessageModal('Admin Status Updated', res.message, '✅');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || 'Failed to update admin status.', '⚠️');
+          }
+        }
+      });
+    }
+
+    function openEditAdminModal(idx) {
+      if (!isCurrentAdminSuper) return;
+      const admin = allAdminsData[idx];
+      if (!admin || admin.isSuperAdmin) return;
+
+      activeAdminForEdit = admin;
+      document.getElementById('edit-admin-summary').innerText = `Update details and order duties for ${admin.name}:`;
+      document.getElementById('edit-admin-name-input').value = admin.name;
+      document.getElementById('edit-admin-email-input').value = admin.email;
+      const allowed = Array.isArray(admin.allowedDuties) ? admin.allowedDuties : [];
+      document.querySelectorAll('input[name="edit-admin-duty"]').forEach(cb => {
+        cb.checked = allowed.includes(cb.value);
+      });
+      document.getElementById('edit-admin-modal').classList.remove('hidden');
+    }
+
+    function closeEditAdminModal() {
+      activeAdminForEdit = null;
+      document.getElementById('edit-admin-modal').classList.add('hidden');
+    }
+
+    async function submitUpdateAdminDetails(e) {
+      e.preventDefault();
+      if (!activeAdminForEdit) return;
+      const btn = document.getElementById('save-edit-admin-btn');
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+
+      const { data: res, error } = await db.rpc('update_admin_details', {
+        p_target_admin_id: activeAdminForEdit.rowIndex,
+        p_new_name: document.getElementById('edit-admin-name-input').value.trim(),
+        p_new_email: document.getElementById('edit-admin-email-input').value.trim(),
+        p_new_duties: getCheckedDuties('edit-admin-duty'),
+        p_admin_email: loggedInEmail
+      });
+
+      btn.disabled = false;
+      btn.innerText = 'Save Changes';
+      closeEditAdminModal();
+
+      if (!error && res && res.success) {
+        showMessageModal('Admin Updated', res.message, '✅');
+        refreshAdminData(true);
+      } else {
+        showMessageModal('Error', (res && res.message) || 'Failed to update admin details.', '⚠️');
+      }
+    }
+
+    function openResetAdminPassModal(idx) {
+      if (!isCurrentAdminSuper) return;
+      const admin = allAdminsData[idx];
+      if (!admin || admin.isSuperAdmin) return;
+      activeAdminForPassReset = admin;
+      document.getElementById('reset-admin-pass-summary').innerText = `Set a new password for ${admin.name} (${admin.email}):`;
+      document.getElementById('admin-new-other-admin-pass-input').value = '';
+      document.getElementById('reset-admin-pass-modal').classList.remove('hidden');
+    }
+
+    function closeResetAdminPassModal() {
+      activeAdminForPassReset = null;
+      document.getElementById('reset-admin-pass-modal').classList.add('hidden');
+    }
+
+    async function submitAdminResetOtherAdminPassword(e) {
+      e.preventDefault();
+      if (!activeAdminForPassReset) return;
+      const btn = document.getElementById('admin-reset-other-admin-pass-btn');
+      btn.disabled = true;
+      btn.innerText = 'Updating...';
+
+      const { data: res, error } = await db.rpc('admin_reset_other_admin_password', {
+        p_target_admin_id: activeAdminForPassReset.rowIndex,
+        p_new_password: document.getElementById('admin-new-other-admin-pass-input').value,
+        p_admin_email: loggedInEmail
+      });
+
+      btn.disabled = false;
+      btn.innerText = 'Update Password';
+      closeResetAdminPassModal();
+
+      if (!error && res && res.success) showMessageModal('Password Updated', res.message, '✅');
+      else showMessageModal('Error', (res && res.message) || 'Failed to reset admin password.', '⚠️');
+    }
+
+    function confirmAddAdmin(e) {
+      e.preventDefault();
+      if (!isCurrentAdminSuper) return;
+      const adminName = document.getElementById('new-admin-name').value.trim();
+      const selectedDuties = getCheckedDuties('new-admin-duty');
+      if (selectedDuties.length === 0) {
+        showMessageModal('Select Order Duty', 'Please check at least one order duty for the new admin.', '⚠️');
+        return;
+      }
+
+      const dutyNames = selectedDuties.map(k => DUTY_META[k].fullLabel).join(', ');
+      showConfirmModal({
+        title: 'Register New Admin',
+        message: `Register "${adminName}" with order duties: ${dutyNames}?`,
+        icon: '💾',
+        yesBtnClass: 'btn-success',
+        onYes: async () => {
+          const btn = document.getElementById('add-admin-btn');
+          btn.disabled = true;
+          btn.innerText = 'Registering...';
+
+          const { data: res, error } = await db.rpc('add_admin', {
+            p_name: adminName,
+            p_email: document.getElementById('new-admin-email').value.trim(),
+            p_password: document.getElementById('new-admin-pass').value,
+            p_duties: selectedDuties,
+            p_admin_email: loggedInEmail
+          });
+
+          btn.disabled = false;
+          btn.innerText = '+ Register Admin';
+          if (!error && res && res.success) {
+            e.target.reset();
+            showMessageModal('Admin Registered', res.message, '✅');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || 'Failed to register admin.', '⚠️');
+          }
+        }
+      });
+    }
+
+    function confirmDeleteAdmin(index) {
+      if (!isCurrentAdminSuper) return;
+      const admin = allAdminsData[index];
+      if (!admin || admin.isSuperAdmin) return;
+
+      showConfirmModal({
+        title: 'Delete Admin',
+        message: `Are you sure you want to delete admin "${admin.name}" (${admin.email})?`,
+        icon: '🗑️',
+        yesBtnClass: 'btn-danger',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('delete_admin', {
+            p_target_admin_id: admin.rowIndex,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) refreshAdminData(true);
+          else showMessageModal('Error', (res && res.message) || 'Failed to delete admin.', '⚠️');
+        }
+      });
+    }
+  </script>
 </body>
 </html>
