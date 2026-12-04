@@ -2336,12 +2336,15 @@
       const { data: capCheck, error: capErr } = await db.functions.invoke('verify-turnstile', {
         body: { token: loginCaptchaToken }
       });
-
-      if (capErr || !capCheck || !capCheck.success) {
+if (capErr || !capCheck || !capCheck.success) {
         btn.innerText = 'Login';
         btn.disabled = false;
         resetTurnstileWidgets();
-        errEl.innerText = 'CAPTCHA verification failed. Please try again.';
+        const detail = (capErr && capErr.message)
+          || (capCheck && capCheck.errors && capCheck.errors.join(', '))
+          || (capCheck && capCheck.message)
+          || 'Unknown error';
+        errEl.innerText = `CAPTCHA failed: ${detail}`;
         return;
       }
 
