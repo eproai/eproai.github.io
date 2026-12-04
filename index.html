@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>epro — Online Service & Booking Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
     :root {
       --navy-dark: #0a192f;
@@ -935,6 +936,15 @@
               <a href="javascript:void(0)" onclick="openForgotModal()" style="font-size:13px; color:#1a73e8; text-decoration:none;">Forgot Password?</a>
             </div>
 
+            <div id="login-turnstile"
+     class="cf-turnstile"
+     data-sitekey="YOUR_TURNSTILE_SITE_KEY"
+     data-callback="onLoginCaptchaSuccess"
+     data-expired-callback="onLoginCaptchaExpired"
+     style="margin-bottom:14px;"></div>
+
+<button type="submit" id="login-btn" class="btn" style="width:100%;">Login</button>
+
             <button type="submit" id="login-btn" class="btn" style="width:100%;">Login</button>
             <p id="login-err" style="color:#d93025; font-size:13.5px; margin-top:10px; text-align:center;"></p>
           </form>
@@ -960,6 +970,15 @@
               <input type="password" id="reg-pass-confirm" placeholder="Re-enter password" minlength="4" required />
               <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('reg-pass-confirm')" title="Show/Hide Password">👁️</button>
             </div>
+
+            <div id="register-turnstile"
+     class="cf-turnstile"
+     data-sitekey="YOUR_TURNSTILE_SITE_KEY"
+     data-callback="onRegisterCaptchaSuccess"
+     data-expired-callback="onRegisterCaptchaExpired"
+     style="margin-bottom:14px;"></div>
+
+<button type="submit" id="register-btn" class="btn btn-success" style="width:100%;">Register Account</button>
 
             <button type="submit" id="register-btn" class="btn btn-success" style="width:100%;">Register Account</button>
             <p id="register-msg" style="font-size:13.5px; margin-top:10px; text-align:center;"></p>
@@ -1600,6 +1619,23 @@
     let currentAdminAllowedDuties = [];
     let pendingConfirmCallback = null;
 
+    let loginCaptchaToken = '';
+    let registerCaptchaToken = '';
+
+    function onLoginCaptchaSuccess(token) { loginCaptchaToken = token; }
+    function onLoginCaptchaExpired() { loginCaptchaToken = ''; }
+    function onRegisterCaptchaSuccess(token) { registerCaptchaToken = token; }
+    function onRegisterCaptchaExpired() { registerCaptchaToken = ''; }
+
+    function resetTurnstileWidgets() {
+      loginCaptchaToken = '';
+      registerCaptchaToken = '';
+      if (window.turnstile) {
+        try { turnstile.reset('#login-turnstile'); } catch (e) {}
+        try { turnstile.reset('#register-turnstile'); } catch (e) {}
+      }
+    }
+
     window.onload = () => {
       resetAppOnLoad();
     };
@@ -2192,13 +2228,14 @@
       updateBookingDocUploadVisibility();
     }
 
-    function switchAuthTab(tab) {
+   function switchAuthTab(tab) {
       const loginPanel = document.getElementById('login-tab-panel');
       const regPanel = document.getElementById('register-tab-panel');
       const loginBtn = document.getElementById('tab-login-btn');
       const regBtn = document.getElementById('tab-register-btn');
       document.getElementById('login-err').innerText = '';
       document.getElementById('register-msg').innerText = '';
+      resetTurnstileWidgets();
 
       if (tab === 'register') {
         loginPanel.classList.add('hidden');
@@ -2228,6 +2265,12 @@
       const msgEl = document.getElementById('register-msg');
       const btn = document.getElementById('register-btn');
 
+      if (!registerCaptchaToken) {
+        msgEl.style.color = '#d93025';
+        msgEl.innerText = 'Please complete the security CAPTCHA check first.';
+        return;
+      }
+
       if (pass !== confirmPass) {
         msgEl.style.color = '#d93025';
         msgEl.innerText = 'Passwords do not match.';
@@ -2235,8 +2278,22 @@
       }
 
       btn.disabled = true;
-      btn.innerText = 'Creating Account...';
+      btn.innerText = 'Verifying & Creating Account...';
       msgEl.innerText = '';
+
+      // Server-side CAPTCHA verification (Step 3)
+      const { data: capCheck, error: capErr } = await db.functions.invoke('verify-turnstile', {
+        body: { token: registerCaptchaToken }
+      });
+
+      if (capErr || !capCheck || !capCheck.success) {
+        btn.disabled = false;
+        btn.innerText = 'Register Account';
+        resetTurnstileWidgets();
+        msgEl.style.color = '#d93025';
+        msgEl.innerText = 'CAPTCHA verification failed. Please try again.';
+        return;
+      }
 
       const { data: res, error } = await db.rpc('register_user', {
         p_name: name,
@@ -2246,6 +2303,7 @@
 
       btn.disabled = false;
       btn.innerText = 'Register Account';
+      resetTurnstileWidgets();
 
       if (!error && res && res.success) {
         e.target.reset();
@@ -2258,16 +2316,34 @@
       }
     }
 
-    async function handleLogin(e) {
+   async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
       const pass = document.getElementById('login-pass').value;
       const btn = document.getElementById('login-btn');
       const errEl = document.getElementById('login-err');
 
-      btn.innerText = 'Logging in...';
+      if (!loginCaptchaToken) {
+        errEl.innerText = 'Please complete the security CAPTCHA check first.';
+        return;
+      }
+
+      btn.innerText = 'Verifying...';
       btn.disabled = true;
       errEl.innerText = '';
+
+      // Server-side CAPTCHA verification (Step 3)
+      const { data: capCheck, error: capErr } = await db.functions.invoke('verify-turnstile', {
+        body: { token: loginCaptchaToken }
+      });
+
+      if (capErr || !capCheck || !capCheck.success) {
+        btn.innerText = 'Login';
+        btn.disabled = false;
+        resetTurnstileWidgets();
+        errEl.innerText = 'CAPTCHA verification failed. Please try again.';
+        return;
+      }
 
       const { data: res, error } = await db.rpc('login_user_or_admin', {
         p_email: email,
@@ -2276,6 +2352,7 @@
 
       btn.innerText = 'Login';
       btn.disabled = false;
+      resetTurnstileWidgets();
 
       if (error || !res || !res.success) {
         errEl.innerText = (res && res.message) || (error && error.message) || 'Login failed.';
