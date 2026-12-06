@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>epro — Online Service & Booking Portal</title>
+  <title>epro — Online Service & Assignment Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
@@ -752,7 +752,7 @@
   <div class="mobile-topbar">
     <div style="display:flex; align-items:center; gap:10px;">
       <div style="width:32px; height:32px; border-radius:50%; background:#1a73e8; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;">epro</div>
-      <strong>Service Portal</strong>
+      <strong id="mobile-portal-title">Service Portal</strong>
     </div>
     <button type="button" class="mobile-menu-toggle" onclick="toggleMobileSidebar()">☰</button>
   </div>
@@ -764,7 +764,7 @@
     <div>
       <div class="sidebar-brand">
         <div class="circular-logo">epro</div>
-        <h2 class="brand-title">Service Portal</h2>
+        <h2 id="sidebar-brand-title" class="brand-title">Service Portal</h2>
         <div id="sidebar-role-subtitle" class="brand-subtitle">Online Service & Booking</div>
       </div>
 
@@ -775,10 +775,10 @@
         <button type="button" id="nav-about-btn" class="left-nav-btn" onclick="navigateTo('about')">ℹ️ About Us</button>
         <button type="button" id="nav-contact-btn" class="left-nav-btn" onclick="navigateTo('contact')">📞 Contact</button>
         <button type="button" id="nav-guest-assignments-btn" class="left-nav-btn" onclick="openAssignmentPortalFromMenu()">📚 Assignment Portal</button>
-        <button type="button" id="nav-auth-btn" class="left-nav-btn" onclick="openAuthView('login')">🔐 Login / Register</button>
+        <button type="button" id="nav-auth-btn" class="left-nav-btn" onclick="openAuthView('login', false)">🔐 Login / Register</button>
       </nav>
 
-      <!-- CUSTOMER / STUDENT USER MENU -->
+      <!-- BOOKING CUSTOMER MENU (NO ASSIGNMENT PORTAL) -->
       <nav id="menu-user" class="sidebar-menu-group hidden">
         <button type="button" id="nav-user-services-btn" class="left-nav-btn" onclick="navigateTo('services')">🛠️ Browse Services</button>
         <button type="button" id="nav-user-book-btn" class="left-nav-btn" onclick="navigateTo('book')">📝 Book a Service</button>
@@ -786,8 +786,13 @@
           <span>📋 My Bookings</span>
           <span id="sidebar-user-notif-badge" class="nav-pill-count hidden">0</span>
         </button>
-        <button type="button" id="nav-user-assignments-btn" class="left-nav-btn" onclick="navigateTo('assignment-portal')">📚 Assignment Portal</button>
         <button type="button" id="nav-user-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">🔑 Change Password</button>
+      </nav>
+
+      <!-- STUDENT MENU (ISOLATED — NO BOOKINGS OR SERVICES) -->
+      <nav id="menu-student" class="sidebar-menu-group hidden">
+        <button type="button" id="nav-student-assignments-btn" class="left-nav-btn active-nav" onclick="navigateTo('assignment-portal')">📚 Assignment Portal</button>
+        <button type="button" id="nav-student-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">🔑 Change Password</button>
       </nav>
 
       <!-- ADMIN MENU -->
@@ -827,7 +832,7 @@
         <p>Book professional services online, upload required documents securely, track progress in real time, and download completed files directly from your dashboard.</p>
         <div style="display:flex; flex-wrap:wrap; gap:10px;">
           <button type="button" class="btn" onclick="navigateTo('services')">Explore Services</button>
-          <button type="button" class="btn btn-outline" onclick="openAuthView('login')">Login / Register</button>
+          <button type="button" class="btn btn-outline" onclick="openAuthView('login', false)">Login / Register</button>
         </div>
       </div>
 
@@ -858,7 +863,7 @@
           <h2>Available Services</h2>
           <small id="services-subtitle" style="color:#5f6368;">Browse available services</small>
         </div>
-        <button type="button" id="services-header-action-btn" class="btn btn-sm" onclick="openAuthView('login')">Login / Register to Book</button>
+        <button type="button" id="services-header-action-btn" class="btn btn-sm" onclick="openAuthView('login', false)">Login / Register to Book</button>
       </div>
       <div id="services-catalog-grid" class="services-grid"></div>
     </section>
@@ -923,17 +928,18 @@
         <div class="auth-tabs">
           <button type="button" id="tab-login-btn" class="auth-tab-btn active" onclick="switchAuthTab('login')">Login</button>
           <button type="button" id="tab-register-btn" class="auth-tab-btn" onclick="switchAuthTab('register')">Register</button>
-          <button type="button" class="auth-tab-btn" onclick="openAssignmentPortalFromMenu()">📚 Assignment Portal</button>
+          <button type="button" id="tab-mode-switch-btn" class="auth-tab-btn" onclick="toggleAuthPortalMode()">📚 Student Portal</button>
+        </div>
+
+        <!-- STUDENT PORTAL BANNER -->
+        <div id="assignment-login-banner" class="hidden" style="background:#eef4ff; border-left:4px solid #1a56db; color:#1e3a8a; padding:10px 12px; border-radius:6px; margin-bottom:14px; font-size:13px;">
+          <strong>🎓 Student Assignment Portal:</strong> Log in or register a student account below. Student accounts are strictly for assignments and do not have access to service bookings.
         </div>
 
         <!-- LOGIN TAB -->
         <div id="login-tab-panel">
-          <div id="assignment-login-banner" class="hidden" style="background:#eef4ff; border-left:4px solid #1a56db; color:#1e3a8a; padding:10px 12px; border-radius:6px; margin-bottom:14px; font-size:13px;">
-            <strong>Assignment Portal:</strong> Sign in with your registered email and password (or create a student account in the Register tab).
-          </div>
-
           <form id="login-form" onsubmit="handleLogin(event)">
-            <label>Email Address <span class="req-star">*</span></label>
+            <label id="login-email-label">Email Address <span class="req-star">*</span></label>
             <input type="email" id="login-email" placeholder="you@example.com" required />
 
             <label>Password <span class="req-star">*</span></label>
@@ -961,10 +967,10 @@
         <!-- REGISTER TAB -->
         <div id="register-tab-panel" class="hidden">
           <form id="register-form" onsubmit="handleRegister(event)">
-            <label>Full Name <span class="req-star">*</span></label>
+            <label id="reg-name-label">Full Name <span class="req-star">*</span></label>
             <input type="text" id="reg-name" placeholder="Enter your full name" required />
 
-            <label>Email Address <span class="req-star">*</span></label>
+            <label id="reg-email-label">Email Address <span class="req-star">*</span></label>
             <input type="email" id="reg-email" placeholder="you@example.com" required />
 
             <label>Password <span class="req-star">*</span></label>
@@ -1250,15 +1256,15 @@
       <div id="dash-tab-users" class="hidden">
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">Registered Users</div>
+            <div class="kpi-label">Registered Customers</div>
             <div id="users-stat-total" class="kpi-value">0</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Active Users</div>
+            <div class="kpi-label">Active Customers</div>
             <div id="users-stat-active" class="kpi-value" style="color:#188038;">0</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Suspended Users</div>
+            <div class="kpi-label">Suspended Customers</div>
             <div id="users-stat-suspended" class="kpi-value" style="color:#d93025;">0</div>
           </div>
         </div>
@@ -1376,12 +1382,12 @@
 
     <!-- ================= ASSIGNMENT PORTAL VIEW ================= -->
     <section id="section-assignment-portal" class="content-section hidden" style="max-width:900px; margin:0 auto;">
-      <!-- STUDENT VIEW (role === 'user') -->
+      <!-- STUDENT VIEW (role === 'student') -->
       <div id="student-assignment-view" class="hidden">
         <div class="page-header" style="border-bottom:1px solid #e5e7eb; padding-bottom:12px;">
           <div>
             <h2>📚 Student Assignment Portal</h2>
-            <p style="margin:4px 0 0; color:#6b7280; font-size:14px;">Upload your assignment files and track grading status</p>
+            <p id="student-portal-welcome" style="margin:4px 0 0; color:#6b7280; font-size:14px;">Upload your assignment files and track grading status</p>
           </div>
           <button type="button" onclick="loadAssignmentPortal()" class="btn btn-outline btn-sm">↻ Refresh</button>
         </div>
@@ -1455,7 +1461,7 @@
     </div>
   </div>
 
-  <!-- ================= FORGOT PASSWORD MODAL (NO EMAIL) ================= -->
+  <!-- ================= FORGOT PASSWORD MODAL ================= -->
   <div id="forgot-modal" class="modal-backdrop hidden" onclick="closeForgotModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-icon">🔑</div>
@@ -1674,13 +1680,14 @@
     let activeAdminForEdit = null;
     let activeServiceForEdit = null;
 
+    // Roles: 'guest' | 'user' (service booking customer) | 'student' (assignment portal only) | 'admin'
     let currentRole = 'guest';
     let loggedInEmail = '';
     let loggedInName = '';
     let isCurrentAdminSuper = false;
     let currentAdminAllowedDuties = [];
     let pendingConfirmCallback = null;
-    let postLoginTarget = null;
+    let isStudentAuthMode = false;
 
     let loginCaptchaToken = '';
     let registerCaptchaToken = '';
@@ -1709,7 +1716,7 @@
       loggedInName = '';
       isCurrentAdminSuper = false;
       currentAdminAllowedDuties = [];
-      postLoginTarget = null;
+      isStudentAuthMode = false;
       selectedServiceIndex = 0;
       servicesData = [];
       allOrdersData = [];
@@ -1755,11 +1762,11 @@
     function openAssignmentPortalFromMenu() {
       closeMobileSidebar();
       if (loggedInEmail) {
-        if (currentRole === 'admin' && !isCurrentAdminSuper) {
-          showMessageModal('Access Denied', 'Only Super Admins can access the Teacher Grading Desk.', '🔒');
-          return;
+        if (currentRole === 'student' || (currentRole === 'admin' && isCurrentAdminSuper)) {
+          navigateTo('assignment-portal');
+        } else {
+          showMessageModal('Access Restricted', 'Assignment Portal is strictly for registered Students and the Super Admin.', '🔒');
         }
-        navigateTo('assignment-portal');
         return;
       }
 
@@ -1788,9 +1795,14 @@
 
         allAssignmentsCache = Array.isArray(data) ? data : [];
         renderTeacherSubmissions();
-      } else {
+      } else if (currentRole === 'student') {
         teacherView.classList.add('hidden');
         studentView.classList.remove('hidden');
+
+        const welcomeEl = document.getElementById('student-portal-welcome');
+        if (welcomeEl) {
+          welcomeEl.innerText = `Signed in as ${loggedInName || loggedInEmail} (${loggedInEmail}) — Upload your assignment files and track grading status`;
+        }
 
         const listEl = document.getElementById('student-submissions-list');
         listEl.innerHTML = '<div class="card" style="color:#6b7280;">Loading your submissions...</div>';
@@ -1810,6 +1822,8 @@
 
     async function handleAssignmentUpload(e) {
       e.preventDefault();
+      if (currentRole !== 'student') return;
+
       const titleInput = document.getElementById('assign-title');
       const fileInput = document.getElementById('assign-file');
       const msgEl = document.getElementById('student-assign-msg');
@@ -2135,8 +2149,11 @@
     function updateMenuForRole() {
       const menuGuest = document.getElementById('menu-guest');
       const menuUser  = document.getElementById('menu-user');
+      const menuStudent = document.getElementById('menu-student');
       const menuAdmin = document.getElementById('menu-admin');
       const logoutFooter = document.getElementById('sidebar-logout-footer');
+      const brandTitle = document.getElementById('sidebar-brand-title');
+      const mobileTitle = document.getElementById('mobile-portal-title');
       const subtitle = document.getElementById('sidebar-role-subtitle');
       const servicesActionBtn = document.getElementById('services-header-action-btn');
       const servicesSubtitle = document.getElementById('services-subtitle');
@@ -2145,10 +2162,23 @@
 
       menuGuest.classList.add('hidden');
       menuUser.classList.add('hidden');
+      menuStudent.classList.add('hidden');
       menuAdmin.classList.add('hidden');
       logoutFooter.classList.add('hidden');
       if (manageUsersNavItem) manageUsersNavItem.classList.add('hidden');
       if (adminAssignNavItem) adminAssignNavItem.classList.add('hidden');
+
+      if (currentRole === 'student') {
+        menuStudent.classList.remove('hidden');
+        logoutFooter.classList.remove('hidden');
+        brandTitle.innerText = 'Assignment Portal';
+        mobileTitle.innerText = 'Assignment Portal';
+        subtitle.innerText = loggedInName ? `Student: ${loggedInName}` : loggedInEmail;
+        return;
+      }
+
+      brandTitle.innerText = 'Service Portal';
+      mobileTitle.innerText = 'Service Portal';
 
       if (currentRole === 'user') {
         menuUser.classList.remove('hidden');
@@ -2172,7 +2202,7 @@
         subtitle.innerText = 'Online Service & Booking';
         servicesSubtitle.innerText = 'Browse available services (Login required to book)';
         servicesActionBtn.innerText = 'Login / Register to Book';
-        servicesActionBtn.onclick = () => openAuthView('login');
+        servicesActionBtn.onclick = () => openAuthView('login', false);
       }
 
       if (currentRole !== 'admin') {
@@ -2207,9 +2237,28 @@
       hideAllViews();
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
-      if (page === 'assignment-portal' && (currentRole === 'user' || (currentRole === 'admin' && isCurrentAdminSuper))) {
+      // STRICT STUDENT ISOLATION: Students can ONLY visit 'assignment-portal' or 'change-password'
+      if (currentRole === 'student') {
+        if (page === 'change-password') {
+          document.getElementById('view-change-password').classList.remove('hidden');
+          setActiveNavButton('nav-student-changepass-btn');
+          const cpForm = document.getElementById('change-password-form');
+          if (cpForm) cpForm.reset();
+          document.getElementById('cp-msg').innerText = '';
+          document.getElementById('change-pass-account-info').innerHTML =
+            `Logged in as <strong>${esc(loggedInName || loggedInEmail)}</strong> (${esc(loggedInEmail)}) &bull; Role: <strong>Student</strong>`;
+          return;
+        }
+
         document.getElementById('section-assignment-portal').classList.remove('hidden');
-        setActiveNavButton(currentRole === 'admin' ? 'nav-admin-assignments-btn' : 'nav-user-assignments-btn');
+        setActiveNavButton('nav-student-assignments-btn');
+        loadAssignmentPortal();
+        return;
+      }
+
+      if (page === 'assignment-portal' && currentRole === 'admin' && isCurrentAdminSuper) {
+        document.getElementById('section-assignment-portal').classList.remove('hidden');
+        setActiveNavButton('nav-admin-assignments-btn');
         loadAssignmentPortal();
         return;
       }
@@ -2220,7 +2269,7 @@
         const cpForm = document.getElementById('change-password-form');
         if (cpForm) cpForm.reset();
         document.getElementById('cp-msg').innerText = '';
-        const roleLabel = currentRole === 'admin' ? (isCurrentAdminSuper ? 'Super Admin' : 'Admin') : 'User';
+        const roleLabel = currentRole === 'admin' ? (isCurrentAdminSuper ? 'Super Admin' : 'Admin') : 'Customer';
         document.getElementById('change-pass-account-info').innerHTML =
           `Logged in as <strong>${esc(loggedInName || loggedInEmail)}</strong> (${esc(loggedInEmail)}) &bull; Role: <strong>${roleLabel}</strong>`;
         return;
@@ -2286,7 +2335,42 @@
       }
     }
 
-    function openAuthView(tab = 'login', fromAssignmentMenu = false) {
+    function applyAuthModeUI() {
+      const banner = document.getElementById('assignment-login-banner');
+      const modeSwitchBtn = document.getElementById('tab-mode-switch-btn');
+      const loginTabBtn = document.getElementById('tab-login-btn');
+      const regTabBtn = document.getElementById('tab-register-btn');
+      const loginBtn = document.getElementById('login-btn');
+      const regBtn = document.getElementById('register-btn');
+
+      if (isStudentAuthMode) {
+        if (banner) banner.classList.remove('hidden');
+        if (modeSwitchBtn) modeSwitchBtn.innerText = '🛠️ Service Login';
+        if (loginTabBtn) loginTabBtn.innerText = 'Student Login';
+        if (regTabBtn) regTabBtn.innerText = 'Student Register';
+        if (loginBtn) loginBtn.innerText = 'Login to Assignment Portal';
+        if (regBtn) regBtn.innerText = 'Register Student Account';
+        setActiveNavButton('nav-guest-assignments-btn');
+      } else {
+        if (banner) banner.classList.add('hidden');
+        if (modeSwitchBtn) modeSwitchBtn.innerText = '📚 Student Portal';
+        if (loginTabBtn) loginTabBtn.innerText = 'Login';
+        if (regTabBtn) regTabBtn.innerText = 'Register';
+        if (loginBtn) loginBtn.innerText = 'Login';
+        if (regBtn) regBtn.innerText = 'Register Account';
+        setActiveNavButton('nav-auth-btn');
+      }
+    }
+
+    function toggleAuthPortalMode() {
+      isStudentAuthMode = !isStudentAuthMode;
+      document.getElementById('login-err').innerText = '';
+      document.getElementById('register-msg').innerText = '';
+      resetTurnstileWidgets();
+      applyAuthModeUI();
+    }
+
+    function openAuthView(tab = 'login', studentMode = false) {
       closeMobileSidebar();
       hideAllViews();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2295,16 +2379,11 @@
       if (loginForm) loginForm.reset();
       if (regForm) regForm.reset();
 
-      postLoginTarget = fromAssignmentMenu ? 'assignment-portal' : null;
-      const banner = document.getElementById('assignment-login-banner');
-      if (banner) {
-        banner.classList.toggle('hidden', !fromAssignmentMenu);
-      }
-
+      isStudentAuthMode = Boolean(studentMode);
       document.getElementById('auth-view').classList.remove('hidden');
-      setActiveNavButton(fromAssignmentMenu ? 'nav-guest-assignments-btn' : 'nav-auth-btn');
+      applyAuthModeUI();
       switchAuthTab(tab);
-      if (fromAssignmentMenu) {
+      if (isStudentAuthMode) {
         document.getElementById('login-email').focus();
       }
     }
@@ -2312,7 +2391,7 @@
     // ========== CHANGE PASSWORD ==========
     function confirmChangeAccountPassword(e) {
       e.preventDefault();
-      if (currentRole !== 'user' && currentRole !== 'admin') return;
+      if (currentRole !== 'user' && currentRole !== 'student' && currentRole !== 'admin') return;
 
       const currentPass = document.getElementById('cp-current-pass').value;
       const newPass = document.getElementById('cp-new-pass').value.trim();
@@ -2347,13 +2426,23 @@
       btn.innerText = 'Saving...';
       msgEl.innerText = '';
 
-      const { data: res, error } = await db.rpc('change_account_password', {
-        p_email: loggedInEmail,
-        p_role: currentRole,
-        p_current_password: currentPass,
-        p_new_password: newPass
-      });
+      let response;
+      if (currentRole === 'student') {
+        response = await db.rpc('change_student_password', {
+          p_email: loggedInEmail,
+          p_current_password: currentPass,
+          p_new_password: newPass
+        });
+      } else {
+        response = await db.rpc('change_account_password', {
+          p_email: loggedInEmail,
+          p_role: currentRole,
+          p_current_password: currentPass,
+          p_new_password: newPass
+        });
+      }
 
+      const { data: res, error } = response;
       btn.disabled = false;
       btn.innerText = 'Save New Password';
 
@@ -2559,11 +2648,15 @@
     }
 
     function bookSpecificService(index) {
+      if (currentRole === 'student') {
+        navigateTo('assignment-portal');
+        return;
+      }
       selectedServiceIndex = Number(index);
       document.getElementById('book-service').value = selectedServiceIndex;
       updateBookingDocUploadVisibility();
       if (currentRole === 'guest') {
-        openAuthView('login');
+        openAuthView('login', false);
         return;
       }
       navigateTo('book', { keepSelectedService: true });
@@ -2601,7 +2694,7 @@
       input.type = input.type === 'password' ? 'text' : 'password';
     }
 
-    // ========== REGISTRATION & LOGIN ==========
+    // ========== REGISTRATION & LOGIN (ISOLATED STUDENT VS BOOKING CUSTOMER) ==========
     async function handleRegister(e) {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
@@ -2633,28 +2726,33 @@
 
       if (capErr || !capCheck || !capCheck.success) {
         btn.disabled = false;
-        btn.innerText = 'Register Account';
+        applyAuthModeUI();
         resetTurnstileWidgets();
         msgEl.style.color = '#d93025';
         msgEl.innerText = 'CAPTCHA verification failed. Please try again.';
         return;
       }
 
-      const { data: res, error } = await db.rpc('register_user', {
+      const rpcName = isStudentAuthMode ? 'register_student' : 'register_user';
+      const { data: res, error } = await db.rpc(rpcName, {
         p_name: name,
         p_email: email,
         p_password: pass
       });
 
       btn.disabled = false;
-      btn.innerText = 'Register Account';
+      applyAuthModeUI();
       resetTurnstileWidgets();
 
       if (!error && res && res.success) {
         e.target.reset();
         switchAuthTab('login');
         document.getElementById('login-email').value = email;
-        showMessageModal('Registration Complete', res.message, '✅');
+        showMessageModal(
+          isStudentAuthMode ? 'Student Account Ready' : 'Registration Complete',
+          res.message,
+          '✅'
+        );
       } else {
         msgEl.style.color = '#d93025';
         msgEl.innerText = (res && res.message) || (error && error.message) || 'Registration failed.';
@@ -2682,8 +2780,8 @@
       });
 
       if (capErr || !capCheck || !capCheck.success) {
-        btn.innerText = 'Login';
         btn.disabled = false;
+        applyAuthModeUI();
         resetTurnstileWidgets();
         const detail = (capErr && capErr.message)
           || (capCheck && capCheck.errors && capCheck.errors.join(', '))
@@ -2693,66 +2791,123 @@
         return;
       }
 
+      // 1. If in Student Portal mode, authenticate against Student accounts (or Super Admin)
+      if (isStudentAuthMode) {
+        const { data: stuRes, error: stuErr } = await db.rpc('login_student', {
+          p_email: email,
+          p_password: pass
+        });
+
+        if (!stuErr && stuRes && stuRes.success) {
+          btn.disabled = false;
+          applyAuthModeUI();
+          resetTurnstileWidgets();
+
+          currentRole = 'student';
+          loggedInEmail = stuRes.email || email;
+          loggedInName = stuRes.name || '';
+          isCurrentAdminSuper = false;
+          currentAdminAllowedDuties = [];
+          isStudentAuthMode = false;
+
+          updateMenuForRole();
+          navigateTo('assignment-portal');
+          return;
+        }
+
+        // Allow Super Admin to enter Teacher Grading Desk from here as well
+        const { data: admRes, error: admErr } = await db.rpc('login_user_or_admin', {
+          p_email: email,
+          p_password: pass
+        });
+
+        btn.disabled = false;
+        applyAuthModeUI();
+        resetTurnstileWidgets();
+
+        if (!admErr && admRes && admRes.success && admRes.role === 'admin' && admRes.isSuperAdmin) {
+          currentRole = 'admin';
+          loggedInEmail = admRes.email || email;
+          loggedInName = admRes.adminName || '';
+          isCurrentAdminSuper = true;
+          currentAdminAllowedDuties = Array.isArray(admRes.allowedDuties) ? admRes.allowedDuties : [];
+          isStudentAuthMode = false;
+          updateMenuForRole();
+          document.getElementById('admin-display-name').innerText = admRes.adminName || loggedInEmail;
+          await refreshAdminData(false);
+          navigateTo('assignment-portal');
+          return;
+        }
+
+        if (!admErr && admRes && admRes.success && admRes.role === 'user') {
+          errEl.innerText = 'This email belongs to a Service Booking customer account. Click "Service Login" above to access bookings.';
+          return;
+        }
+
+        errEl.innerText = (stuRes && stuRes.message) || 'Invalid student email or password.';
+        return;
+      }
+
+      // 2. Standard login: check Booking Customer / Admin first
       const { data: res, error } = await db.rpc('login_user_or_admin', {
         p_email: email,
         p_password: pass
       });
 
-      btn.innerText = 'Login';
-      btn.disabled = false;
-      resetTurnstileWidgets();
+      if (!error && res && res.success) {
+        btn.disabled = false;
+        applyAuthModeUI();
+        resetTurnstileWidgets();
 
-      if (error || !res || !res.success) {
-        errEl.innerText = (res && res.message) || (error && error.message) || 'Login failed.';
+        loggedInEmail = res.email || email;
+
+        if (res.role === 'admin') {
+          currentRole = 'admin';
+          loggedInName = res.adminName || '';
+          isCurrentAdminSuper = Boolean(res.isSuperAdmin);
+          currentAdminAllowedDuties = Array.isArray(res.allowedDuties) ? res.allowedDuties : [];
+          updateMenuForRole();
+          document.getElementById('admin-display-name').innerText = res.adminName || loggedInEmail;
+          await refreshAdminData(false);
+          navigateTo('admin-orders', { skipFetch: true });
+        } else {
+          currentRole = 'user';
+          loggedInName = res.name || '';
+          isCurrentAdminSuper = false;
+          currentAdminAllowedDuties = [];
+          updateMenuForRole();
+          document.getElementById('user-display-email').innerText = loggedInName
+            ? `${loggedInName} (${loggedInEmail})`
+            : loggedInEmail;
+          await refreshUserDashboard(false);
+          const hasActiveNotices = userOrdersData.some(o => o.status === 'Pending' && o.paymentNotice);
+          navigateTo(hasActiveNotices ? 'user-dashboard' : 'services');
+        }
         return;
       }
 
-      loggedInEmail = res.email || email;
+      // 3. Fallback: if a Student logs in on the main tab, still isolate them strictly to the Assignment Portal
+      const { data: fallbackStu, error: fallbackStuErr } = await db.rpc('login_student', {
+        p_email: email,
+        p_password: pass
+      });
 
-      if (res.role === 'admin') {
-        currentRole = 'admin';
-        loggedInName = res.adminName || '';
-        isCurrentAdminSuper = Boolean(res.isSuperAdmin);
-        currentAdminAllowedDuties = Array.isArray(res.allowedDuties) ? res.allowedDuties : [];
-        updateMenuForRole();
-        document.getElementById('admin-display-name').innerText = res.adminName || loggedInEmail;
-        await refreshAdminData(false);
+      btn.disabled = false;
+      applyAuthModeUI();
+      resetTurnstileWidgets();
 
-        if (postLoginTarget === 'assignment-portal') {
-          postLoginTarget = null;
-          const banner = document.getElementById('assignment-login-banner');
-          if (banner) banner.classList.add('hidden');
-          if (!isCurrentAdminSuper) {
-            errEl.innerText = 'Access denied: Only Super Admins can access the Teacher Grading Desk.';
-            return;
-          }
-          navigateTo('assignment-portal');
-          return;
-        }
-
-        navigateTo('admin-orders', { skipFetch: true });
-      } else {
-        currentRole = 'user';
-        loggedInName = res.name || '';
+      if (!fallbackStuErr && fallbackStu && fallbackStu.success) {
+        currentRole = 'student';
+        loggedInEmail = fallbackStu.email || email;
+        loggedInName = fallbackStu.name || '';
         isCurrentAdminSuper = false;
         currentAdminAllowedDuties = [];
         updateMenuForRole();
-        document.getElementById('user-display-email').innerText = loggedInName
-          ? `${loggedInName} (${loggedInEmail})`
-          : loggedInEmail;
-        await refreshUserDashboard(false);
-
-        if (postLoginTarget === 'assignment-portal') {
-          postLoginTarget = null;
-          const banner = document.getElementById('assignment-login-banner');
-          if (banner) banner.classList.add('hidden');
-          navigateTo('assignment-portal');
-          return;
-        }
-
-        const hasActiveNotices = userOrdersData.some(o => o.status === 'Pending' && o.paymentNotice);
-        navigateTo(hasActiveNotices ? 'user-dashboard' : 'services');
+        navigateTo('assignment-portal');
+        return;
       }
+
+      errEl.innerText = (res && res.message) || (error && error.message) || 'Login failed.';
     }
 
     function confirmLogout() {
@@ -2766,11 +2921,12 @@
       });
     }
 
-    // ========== BOOKING SUBMISSION ==========
+    // ========== BOOKING SUBMISSION (CUSTOMERS ONLY) ==========
     function confirmBookingSubmit(e) {
       e.preventDefault();
       if (currentRole !== 'user') {
-        openAuthView('login');
+        if (currentRole === 'student') navigateTo('assignment-portal');
+        else openAuthView('login', false);
         return;
       }
 
@@ -2848,7 +3004,7 @@
 
     // ========== USER DASHBOARD ==========
     async function refreshUserDashboard(silent = false) {
-      if (!loggedInEmail) return;
+      if (!loggedInEmail || currentRole !== 'user') return;
       const btn = document.getElementById('user-refresh-btn');
       if (!silent && btn) {
         btn.disabled = true;
@@ -3408,7 +3564,7 @@
       });
     }
 
-    // ========== SEND / RE-SEND PAYMENT NOTICE (DUTY-RESTRICTED) ==========
+    // ========== SEND / RE-SEND PAYMENT NOTICE ==========
     function openNotifyCustomerModal(rowIndex) {
       const order = allOrdersData.find(o => o.rowIndex === Number(rowIndex));
       if (!order) return;
@@ -3662,7 +3818,7 @@
       });
     }
 
-    // ========== ADMIN SERVICES (WITH SUPER ADMIN EDIT & APPROVAL) ==========
+    // ========== ADMIN SERVICES ==========
     function getServiceDocModeValue(service) {
       if (!service.requiresDocs) return 'none';
       return service.needsCorrection ? 'correction' : 'upload_only';
