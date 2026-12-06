@@ -636,8 +636,8 @@
       flex: 1;
       background: transparent;
       border: none;
-      padding: 12px;
-      font-size: 15px;
+      padding: 12px 8px;
+      font-size: 14px;
       font-weight: 600;
       color: #5f6368;
       cursor: pointer;
@@ -774,10 +774,11 @@
         <button type="button" id="nav-services-btn" class="left-nav-btn" onclick="navigateTo('services')">🛠️ Services</button>
         <button type="button" id="nav-about-btn" class="left-nav-btn" onclick="navigateTo('about')">ℹ️ About Us</button>
         <button type="button" id="nav-contact-btn" class="left-nav-btn" onclick="navigateTo('contact')">📞 Contact</button>
+        <button type="button" id="nav-guest-assignments-btn" class="left-nav-btn" onclick="openAssignmentPortalFromMenu()">📚 Assignment Portal</button>
         <button type="button" id="nav-auth-btn" class="left-nav-btn" onclick="openAuthView('login')">🔐 Login / Register</button>
       </nav>
 
-      <!-- CUSTOMER USER MENU -->
+      <!-- CUSTOMER / STUDENT USER MENU -->
       <nav id="menu-user" class="sidebar-menu-group hidden">
         <button type="button" id="nav-user-services-btn" class="left-nav-btn" onclick="navigateTo('services')">🛠️ Browse Services</button>
         <button type="button" id="nav-user-book-btn" class="left-nav-btn" onclick="navigateTo('book')">📝 Book a Service</button>
@@ -785,6 +786,7 @@
           <span>📋 My Bookings</span>
           <span id="sidebar-user-notif-badge" class="nav-pill-count hidden">0</span>
         </button>
+        <button type="button" id="nav-user-assignments-btn" class="left-nav-btn" onclick="navigateTo('assignment-portal')">📚 Assignment Portal</button>
         <button type="button" id="nav-user-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">🔑 Change Password</button>
       </nav>
 
@@ -801,6 +803,9 @@
         </button>
         <div id="nav-item-manage-users" class="hidden">
           <button type="button" id="nav-admin-users-btn" class="left-nav-btn" onclick="navigateTo('admin-users')">👥 Manage Users</button>
+        </div>
+        <div id="nav-item-admin-assignments" class="hidden">
+          <button type="button" id="nav-admin-assignments-btn" class="left-nav-btn" onclick="navigateTo('assignment-portal')">📚 Assignment Portal</button>
         </div>
         <button type="button" id="nav-admin-admins-btn" class="left-nav-btn" onclick="navigateTo('admin-admins')">🛡️ Manage Admins</button>
         <button type="button" id="nav-admin-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">🔑 Change Password</button>
@@ -914,18 +919,19 @@
 
     <!-- ================= LOGIN / REGISTER VIEW ================= -->
     <section id="auth-view" class="hidden">
-      <div class="card" style="max-width:440px; margin:20px auto;">
+      <div class="card" style="max-width:460px; margin:20px auto;">
         <div class="auth-tabs">
           <button type="button" id="tab-login-btn" class="auth-tab-btn active" onclick="switchAuthTab('login')">Login</button>
           <button type="button" id="tab-register-btn" class="auth-tab-btn" onclick="switchAuthTab('register')">Register</button>
-          <!-- Add to your top menu bar on the login screen -->
-<button type="button" onclick="openAssignmentPortalFromMenu()" class="nav-top-btn">
-  📚 Assignment Portal
-</button>
+          <button type="button" class="auth-tab-btn" onclick="openAssignmentPortalFromMenu()">📚 Assignment Portal</button>
         </div>
 
         <!-- LOGIN TAB -->
         <div id="login-tab-panel">
+          <div id="assignment-login-banner" class="hidden" style="background:#eef4ff; border-left:4px solid #1a56db; color:#1e3a8a; padding:10px 12px; border-radius:6px; margin-bottom:14px; font-size:13px;">
+            <strong>Assignment Portal:</strong> Sign in with your registered email and password (or create a student account in the Register tab).
+          </div>
+
           <form id="login-form" onsubmit="handleLogin(event)">
             <label>Email Address <span class="req-star">*</span></label>
             <input type="email" id="login-email" placeholder="you@example.com" required />
@@ -935,28 +941,19 @@
               <input type="password" id="login-pass" placeholder="Enter your password" required />
               <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('login-pass')" title="Show/Hide Password">👁️</button>
             </div>
-            <!-- Add right above the email input inside #login-tab-panel -->
-<div id="assignment-login-banner" class="hidden" style="background:#eef4ff; border-left:4px solid #1a56db; color:#1e3a8a; padding:10px 12px; border-radius:6px; margin-bottom:14px; font-size:13px;">
-  <strong>Assignment Portal:</strong> Sign in with your registered email and password (or create a student account in the Register tab).
-</div>
 
             <div style="text-align:right; margin-bottom:14px;">
               <a href="javascript:void(0)" onclick="openForgotModal()" style="font-size:13px; color:#1a73e8; text-decoration:none;">Forgot Password?</a>
             </div>
 
             <div id="login-turnstile"
-     class="cf-turnstile"
-     data-sitekey="0x4AAAAAAGfggbKn1ihLofxN"
-     data-callback="onLoginCaptchaSuccess"
-     data-expired-callback="onLoginCaptchaExpired"
-     style="margin-bottom:14px;"></div>
+                 class="cf-turnstile"
+                 data-sitekey="0x4AAAAAAGfggbKn1ihLofxN"
+                 data-callback="onLoginCaptchaSuccess"
+                 data-expired-callback="onLoginCaptchaExpired"
+                 style="margin-bottom:14px;"></div>
 
-<button type="submit" id="login-btn" class="btn" style="width:100%;">Login</button>
-            <button type="button" id="nav-assignment-portal" class="menu-item" onclick="navigateTo('assignment-portal')">
-  📚 Assignment Portal
-</button>
-
-           
+            <button type="submit" id="login-btn" class="btn" style="width:100%;">Login</button>
             <p id="login-err" style="color:#d93025; font-size:13.5px; margin-top:10px; text-align:center;"></p>
           </form>
         </div>
@@ -983,15 +980,13 @@
             </div>
 
             <div id="register-turnstile"
-     class="cf-turnstile"
-     data-sitekey=""
-     data-callback="onRegisterCaptchaSuccess"
-     data-expired-callback="onRegisterCaptchaExpired"
-     style="margin-bottom:14px;"></div>
+                 class="cf-turnstile"
+                 data-sitekey="0x4AAAAAAGfggbKn1ihLofxN"
+                 data-callback="onRegisterCaptchaSuccess"
+                 data-expired-callback="onRegisterCaptchaExpired"
+                 style="margin-bottom:14px;"></div>
 
-<button type="submit" id="register-btn" class="btn btn-success" style="width:100%;">Register Account</button>
-
-            
+            <button type="submit" id="register-btn" class="btn btn-success" style="width:100%;">Register Account</button>
             <p id="register-msg" style="font-size:13.5px; margin-top:10px; text-align:center;"></p>
           </form>
         </div>
@@ -1378,6 +1373,61 @@
         </div>
       </div>
     </section>
+
+    <!-- ================= ASSIGNMENT PORTAL VIEW ================= -->
+    <section id="section-assignment-portal" class="content-section hidden" style="max-width:900px; margin:0 auto;">
+      <!-- STUDENT VIEW (role === 'user') -->
+      <div id="student-assignment-view" class="hidden">
+        <div class="page-header" style="border-bottom:1px solid #e5e7eb; padding-bottom:12px;">
+          <div>
+            <h2>📚 Student Assignment Portal</h2>
+            <p style="margin:4px 0 0; color:#6b7280; font-size:14px;">Upload your assignment files and track grading status</p>
+          </div>
+          <button type="button" onclick="loadAssignmentPortal()" class="btn btn-outline btn-sm">↻ Refresh</button>
+        </div>
+
+        <form id="student-assignment-form" onsubmit="handleAssignmentUpload(event)" class="card">
+          <h3 style="margin-top:0; color:#1f2937;">Submit New Assignment</h3>
+
+          <label>Assignment Title <span class="req-star">*</span></label>
+          <input type="text" id="assign-title" required placeholder="e.g., Research Paper - Module 2" />
+
+          <label>Upload Assignment File (PDF, DOCX, ZIP, Image — Max 15 MB) <span class="req-star">*</span></label>
+          <input type="file" id="assign-file" required accept=".pdf,.doc,.docx,.txt,.zip,.png,.jpg,.jpeg"
+                 style="width:100%; padding:10px; border:1px dashed #9ca3af; border-radius:8px; background:#f9fafb; margin-bottom:14px;" />
+
+          <div id="student-assign-msg" style="margin-bottom:10px; font-size:14px; font-weight:500;"></div>
+
+          <button type="submit" id="assign-submit-btn" class="btn btn-success" style="width:100%;">
+            Upload &amp; Submit Assignment
+          </button>
+        </form>
+
+        <h3 style="color:#1f2937; margin-bottom:12px;">My Submitted Assignments</h3>
+        <div id="student-submissions-list" style="display:flex; flex-direction:column; gap:14px;"></div>
+      </div>
+
+      <!-- TEACHER VIEW (Super Admin) -->
+      <div id="teacher-assignment-view" class="hidden">
+        <div class="page-header" style="border-bottom:1px solid #e5e7eb; padding-bottom:12px;">
+          <div>
+            <h2>🎓 Teacher Grading Desk (Super Admin)</h2>
+            <p style="margin:4px 0 0; color:#6b7280; font-size:14px;">Review student uploads, assign grades, and post feedback</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="teacher-assign-filter" onchange="renderTeacherSubmissions()" style="margin-bottom:0; width:auto;">
+              <option value="all">All Submissions</option>
+              <option value="Pending">Pending Review</option>
+              <option value="Graded">Graded</option>
+            </select>
+            <button type="button" onclick="loadAssignmentPortal()" class="btn btn-outline btn-sm">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div id="teacher-submissions-list" style="display:flex; flex-direction:column; gap:16px;"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ================= CONFIRMATION MODAL ================= -->
@@ -1630,6 +1680,7 @@
     let isCurrentAdminSuper = false;
     let currentAdminAllowedDuties = [];
     let pendingConfirmCallback = null;
+    let postLoginTarget = null;
 
     let loginCaptchaToken = '';
     let registerCaptchaToken = '';
@@ -1658,6 +1709,7 @@
       loggedInName = '';
       isCurrentAdminSuper = false;
       currentAdminAllowedDuties = [];
+      postLoginTarget = null;
       selectedServiceIndex = 0;
       servicesData = [];
       allOrdersData = [];
@@ -1667,6 +1719,7 @@
       unreadAdminMsgCount = 0;
       pendingServicesCount = 0;
       userOrdersData = [];
+      allAssignmentsCache = [];
       selectedUserFiles = [];
       selectedAdminCorrectedFiles = [];
       activeOrderToComplete = null;
@@ -1678,11 +1731,15 @@
 
       [
         'booking-form', 'login-form', 'register-form', 'change-password-form',
-        'add-service-form', 'add-admin-form', 'admin-add-user-form', 'send-admin-msg-form'
+        'add-service-form', 'add-admin-form', 'admin-add-user-form', 'send-admin-msg-form',
+        'student-assignment-form'
       ].forEach(formId => {
         const f = document.getElementById(formId);
         if (f) f.reset();
       });
+
+      const assignBanner = document.getElementById('assignment-login-banner');
+      if (assignBanner) assignBanner.classList.add('hidden');
 
       renderSelectedFilesList('user-selected-files-list', selectedUserFiles, 'removeUserSelectedFile');
       document.getElementById('booking-msg').innerText = '';
@@ -1694,255 +1751,261 @@
       navigateTo('home');
     }
 
-    let allAssignmentsCache = [];
+    // ========== ASSIGNMENT PORTAL ==========
+    function openAssignmentPortalFromMenu() {
+      closeMobileSidebar();
+      if (loggedInEmail) {
+        if (currentRole === 'admin' && !isCurrentAdminSuper) {
+          showMessageModal('Access Denied', 'Only Super Admins can access the Teacher Grading Desk.', '🔒');
+          return;
+        }
+        navigateTo('assignment-portal');
+        return;
+      }
 
-async function loadAssignmentPortal() {
-  const studentView = document.getElementById('student-assignment-view');
-  const teacherView = document.getElementById('teacher-assignment-view');
-
-  if (currentRole === 'admin' && isCurrentAdminSuper) {
-    studentView.classList.add('hidden');
-    teacherView.classList.remove('hidden');
-
-    const listEl = document.getElementById('teacher-submissions-list');
-    listEl.innerHTML = '<p style="color:#6b7280;">Loading student submissions...</p>';
-
-    const { data, error } = await db.rpc('get_all_assignments_admin', {
-      p_admin_email: loggedInEmail
-    });
-
-    if (error) {
-      listEl.innerHTML = `<p style="color:#dc2626;">Failed to load submissions: ${error.message}</p>`;
-      return;
+      openAuthView('login', true);
     }
 
-    allAssignmentsCache = Array.isArray(data) ? data : [];
-    renderTeacherSubmissions();
-  } else {
-    teacherView.classList.add('hidden');
-    studentView.classList.remove('hidden');
+    async function loadAssignmentPortal() {
+      const studentView = document.getElementById('student-assignment-view');
+      const teacherView = document.getElementById('teacher-assignment-view');
 
-    const listEl = document.getElementById('student-submissions-list');
-    listEl.innerHTML = '<p style="color:#6b7280;">Loading your submissions...</p>';
+      if (currentRole === 'admin' && isCurrentAdminSuper) {
+        studentView.classList.add('hidden');
+        teacherView.classList.remove('hidden');
 
-    const { data, error } = await db.rpc('get_student_assignments', {
-      p_student_email: loggedInEmail
-    });
+        const listEl = document.getElementById('teacher-submissions-list');
+        listEl.innerHTML = '<div class="card" style="color:#6b7280;">Loading student submissions...</div>';
 
-    if (error) {
-      listEl.innerHTML = `<p style="color:#dc2626;">Failed to load assignments: ${error.message}</p>`;
-      return;
+        const { data, error } = await db.rpc('get_all_assignments_admin', {
+          p_admin_email: loggedInEmail
+        });
+
+        if (error) {
+          listEl.innerHTML = `<div class="card" style="color:#dc2626;">Failed to load submissions: ${esc(error.message)}</div>`;
+          return;
+        }
+
+        allAssignmentsCache = Array.isArray(data) ? data : [];
+        renderTeacherSubmissions();
+      } else {
+        teacherView.classList.add('hidden');
+        studentView.classList.remove('hidden');
+
+        const listEl = document.getElementById('student-submissions-list');
+        listEl.innerHTML = '<div class="card" style="color:#6b7280;">Loading your submissions...</div>';
+
+        const { data, error } = await db.rpc('get_student_assignments', {
+          p_student_email: loggedInEmail
+        });
+
+        if (error) {
+          listEl.innerHTML = `<div class="card" style="color:#dc2626;">Failed to load assignments: ${esc(error.message)}</div>`;
+          return;
+        }
+
+        renderStudentSubmissions(Array.isArray(data) ? data : []);
+      }
     }
 
-    renderStudentSubmissions(Array.isArray(data) ? data : []);
-  }
-}
+    async function handleAssignmentUpload(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('assign-title');
+      const fileInput = document.getElementById('assign-file');
+      const msgEl = document.getElementById('student-assign-msg');
+      const btn = document.getElementById('assign-submit-btn');
 
-async function handleAssignmentUpload(e) {
-  e.preventDefault();
-  const titleInput = document.getElementById('assign-title');
-  const fileInput = document.getElementById('assign-file');
-  const msgEl = document.getElementById('student-assign-msg');
-  const btn = document.getElementById('assign-submit-btn');
+      const title = titleInput.value.trim();
+      const file = fileInput.files[0];
 
-  const title = titleInput.value.trim();
-  const file = fileInput.files[0];
+      if (!file) {
+        msgEl.style.color = '#dc2626';
+        msgEl.innerText = 'Please choose a file to upload.';
+        return;
+      }
 
-  if (!file) {
-    msgEl.style.color = '#dc2626';
-    msgEl.innerText = 'Please choose a file to upload.';
-    return;
-  }
+      if (file.size > 15 * 1024 * 1024) {
+        msgEl.style.color = '#dc2626';
+        msgEl.innerText = 'File exceeds the 15 MB size limit.';
+        return;
+      }
 
-  if (file.size > 15 * 1024 * 1024) {
-    msgEl.style.color = '#dc2626';
-    msgEl.innerText = 'File exceeds the 15 MB size limit.';
-    return;
-  }
+      btn.disabled = true;
+      btn.innerText = 'Uploading File...';
+      msgEl.innerText = '';
 
-  btn.disabled = true;
-  btn.innerText = 'Uploading File...';
-  msgEl.innerText = '';
+      const safeEmail = loggedInEmail.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `${safeEmail}/${Date.now()}_${safeName}`;
 
-  // 1. Upload file to Supabase Storage ("assignments" bucket)
-  const safeEmail = loggedInEmail.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const filePath = `${safeEmail}/${Date.now()}_${safeName}`;
+      const { error: uploadErr } = await db.storage
+        .from('assignments')
+        .upload(filePath, file, { upsert: false });
 
-  const { error: uploadErr } = await db.storage
-    .from('assignments')
-    .upload(filePath, file, { upsert: false });
+      if (uploadErr) {
+        btn.disabled = false;
+        btn.innerText = 'Upload & Submit Assignment';
+        msgEl.style.color = '#dc2626';
+        msgEl.innerText = `File upload failed: ${uploadErr.message}`;
+        return;
+      }
 
-  if (uploadErr) {
-    btn.disabled = false;
-    btn.innerText = 'Upload & Submit Assignment';
-    msgEl.style.color = '#dc2626';
-    msgEl.innerText = `File upload failed: ${uploadErr.message}`;
-    return;
-  }
+      const { data: pubUrlData } = db.storage.from('assignments').getPublicUrl(filePath);
+      const fileUrl = pubUrlData.publicUrl;
 
-  // 2. Retrieve public download URL
-  const { data: pubUrlData } = db.storage.from('assignments').getPublicUrl(filePath);
-  const fileUrl = pubUrlData.publicUrl;
+      btn.innerText = 'Saving Submission...';
+      const { data: res, error: rpcErr } = await db.rpc('submit_assignment', {
+        p_student_email: loggedInEmail,
+        p_title: title,
+        p_file_name: file.name,
+        p_file_path: filePath,
+        p_file_url: fileUrl
+      });
 
-  // 3. Save submission record via Supabase RPC
-  btn.innerText = 'Saving Submission...';
-  const { data: res, error: rpcErr } = await db.rpc('submit_assignment', {
-    p_student_email: loggedInEmail,
-    p_title: title,
-    p_file_name: file.name,
-    p_file_path: filePath,
-    p_file_url: fileUrl
-  });
+      btn.disabled = false;
+      btn.innerText = 'Upload & Submit Assignment';
 
-  btn.disabled = false;
-  btn.innerText = 'Upload & Submit Assignment';
+      if (rpcErr || !res || !res.success) {
+        msgEl.style.color = '#dc2626';
+        msgEl.innerText = (res && res.message) || (rpcErr && rpcErr.message) || 'Submission failed.';
+        return;
+      }
 
-  if (rpcErr || !res || !res.success) {
-    msgEl.style.color = '#dc2626';
-    msgEl.innerText = (res && res.message) || (rpcErr && rpcErr.message) || 'Submission failed.';
-    return;
-  }
+      e.target.reset();
+      msgEl.style.color = '#16a34a';
+      msgEl.innerText = '✅ Assignment uploaded and submitted successfully!';
+      loadAssignmentPortal();
+    }
 
-  e.target.reset();
-  msgEl.style.color = '#16a34a';
-  msgEl.innerText = '✅ Assignment uploaded and submitted successfully!';
-  loadAssignmentPortal();
-}
+    function renderStudentSubmissions(items) {
+      const listEl = document.getElementById('student-submissions-list');
+      if (!items.length) {
+        listEl.innerHTML = '<div class="card" style="color:#6b7280; font-style:italic;">You have not submitted any assignments yet.</div>';
+        return;
+      }
 
-function renderStudentSubmissions(items) {
-  const listEl = document.getElementById('student-submissions-list');
-  if (!items.length) {
-    listEl.innerHTML = '<p style="color:#6b7280; font-style:italic; background:#fff; padding:16px; border-radius:8px;">You have not submitted any assignments yet.</p>';
-    return;
-  }
+      listEl.innerHTML = items.map(sub => {
+        const isGraded = sub.grade && sub.grade !== 'Pending';
+        const dateStr = new Date(sub.created_at).toLocaleDateString();
+        return `
+          <div class="card" style="margin-bottom:0; border-left:4px solid ${isGraded ? '#16a34a' : '#2563eb'};">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+              <div>
+                <strong style="font-size:16px; color:#111827;">${esc(sub.title)}</strong>
+                <div style="margin-top:6px;">
+                  <a href="${esc(sub.file_url)}" target="_blank" rel="noopener" style="color:#2563eb; font-size:14px; text-decoration:underline;">
+                    📎 View / Download (${esc(sub.file_name)})
+                  </a>
+                </div>
+              </div>
+              <span style="font-size:12px; color:#4b5563; background:#f3f4f6; padding:4px 8px; border-radius:4px;">
+                ${dateStr}
+              </span>
+            </div>
 
-  listEl.innerHTML = items.map(sub => {
-    const isGraded = sub.grade && sub.grade !== 'Pending';
-    const dateStr = new Date(sub.created_at).toLocaleDateString();
-    return `
-      <div style="background:#fff; padding:16px; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.08); border-left:4px solid ${isGraded ? '#16a34a' : '#2563eb'};">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-          <div>
-            <strong style="font-size:16px; color:#111827;">${escapeHtml(sub.title)}</strong>
-            <div style="margin-top:6px;">
-              <a href="${sub.file_url}" target="_blank" rel="noopener" style="color:#2563eb; font-size:14px; text-decoration:underline;">
-                📎 View / Download (${escapeHtml(sub.file_name)})
+            <p style="margin:12px 0 0; font-size:14px; font-weight:600; color:${isGraded ? '#15803d' : '#b45309'};">
+              Status: ${isGraded ? '✅ Graded' : '⏳ In Review'}
+            </p>
+
+            ${isGraded ? `
+              <div style="margin-top:10px; background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:6px;">
+                <div style="font-size:15px;"><strong>Grade:</strong> <span style="color:#166534; font-weight:700;">${esc(sub.grade)}</span></div>
+                <div style="margin-top:6px; font-size:14px; color:#374151;"><strong>Teacher Feedback:</strong> ${esc(sub.feedback || 'No comments.')}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTeacherSubmissions() {
+      const listEl = document.getElementById('teacher-submissions-list');
+      const filter = document.getElementById('teacher-assign-filter').value;
+
+      const filtered = allAssignmentsCache.filter(sub => {
+        if (filter === 'Pending') return sub.grade === 'Pending';
+        if (filter === 'Graded') return sub.grade !== 'Pending';
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="card" style="color:#6b7280; text-align:center;">No student submissions match this filter.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(sub => {
+        const isGraded = sub.grade && sub.grade !== 'Pending';
+        const dateStr = new Date(sub.created_at).toLocaleDateString();
+        return `
+          <div class="card" style="margin-bottom:0; border-top:4px solid ${isGraded ? '#16a34a' : '#f59e0b'};">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+              <div>
+                <h3 style="margin:0; font-size:17px; color:#111827;">${esc(sub.title)}</h3>
+                <p style="margin:4px 0 0; font-size:13px; color:#4b5563;">
+                  Submitted by <strong>${esc(sub.student_name)}</strong> (${esc(sub.student_email)}) on ${dateStr}
+                </p>
+              </div>
+              <a href="${esc(sub.file_url)}" target="_blank" rel="noopener"
+                 style="padding:8px 14px; background:#dbeafe; color:#1d4ed8; border-radius:6px; font-weight:600; font-size:13px; text-decoration:none;">
+                📎 Open File (${esc(sub.file_name)})
               </a>
             </div>
+
+            <form onsubmit="handleTeacherGrade(event, '${esc(sub.id)}')" style="display:flex; flex-wrap:wrap; gap:12px; background:#f9fafb; padding:14px; border-radius:6px; border:1px solid #e5e7eb;">
+              <div style="flex:1; min-width:220px;">
+                <label>Teacher Feedback</label>
+                <textarea name="feedback" required rows="3" placeholder="Write feedback for the student..." style="margin-bottom:0;">${esc(sub.feedback || '')}</textarea>
+              </div>
+              <div style="width:170px;">
+                <label>Grade</label>
+                <input type="text" name="grade" required placeholder="e.g. 85/100"
+                       value="${isGraded ? esc(sub.grade) : ''}" style="margin-bottom:8px;" />
+                <button type="submit" class="btn btn-success btn-sm" style="width:100%;">
+                  Save Grade
+                </button>
+              </div>
+            </form>
           </div>
-          <span style="font-size:12px; color:#4b5563; background:#f3f4f6; padding:4px 8px; border-radius:4px;">
-            ${dateStr}
-          </span>
-        </div>
+        `;
+      }).join('');
+    }
 
-        <p style="margin:12px 0 0; font-size:14px; font-weight:600; color:${isGraded ? '#15803d' : '#b45309'};">
-          Status: ${isGraded ? '✅ Graded' : '⏳ In Review'}
-        </p>
+    function handleTeacherGrade(e, submissionId) {
+      e.preventDefault();
+      const form = e.target;
+      const grade = form.grade.value.trim();
+      const feedback = form.feedback.value.trim();
+      const btn = form.querySelector('button[type="submit"]');
 
-        ${isGraded ? `
-          <div style="margin-top:10px; background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:6px;">
-            <div style="font-size:15px;"><strong>Grade:</strong> <span style="color:#166534; font-weight:700;">${escapeHtml(sub.grade)}</span></div>
-            <div style="margin-top:6px; font-size:14px; color:#374151;"><strong>Teacher Feedback:</strong> ${escapeHtml(sub.feedback || 'No comments.')}</div>
-          </div>
-        ` : ''}
-      </div>
-    `;
-  }).join('');
-}
+      showConfirmModal({
+        title: 'Save Grade',
+        message: `Save grade "${grade}" for this submission?`,
+        icon: '🎓',
+        yesBtnClass: 'btn-success',
+        onYes: async () => {
+          btn.disabled = true;
+          btn.innerText = 'Saving...';
 
-function renderTeacherSubmissions() {
-  const listEl = document.getElementById('teacher-submissions-list');
-  const filter = document.getElementById('teacher-assign-filter').value;
+          const { data: res, error } = await db.rpc('grade_assignment_admin', {
+            p_admin_email: loggedInEmail,
+            p_submission_id: submissionId,
+            p_grade: grade,
+            p_feedback: feedback
+          });
 
-  const filtered = allAssignmentsCache.filter(sub => {
-    if (filter === 'Pending') return sub.grade === 'Pending';
-    if (filter === 'Graded') return sub.grade !== 'Pending';
-    return true;
-  });
+          btn.disabled = false;
+          btn.innerText = 'Save Grade';
 
-  if (!filtered.length) {
-    listEl.innerHTML = '<p style="color:#6b7280; text-align:center; padding:24px; background:#fff; border-radius:8px;">No student submissions match this filter.</p>';
-    return;
-  }
+          if (error || !res || !res.success) {
+            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to save grade.', '⚠️');
+            return;
+          }
 
-  listEl.innerHTML = filtered.map(sub => {
-    const isGraded = sub.grade && sub.grade !== 'Pending';
-    const dateStr = new Date(sub.created_at).toLocaleDateString();
-    return `
-      <div style="background:#fff; padding:18px; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,0.08); border-top:4px solid ${isGraded ? '#16a34a' : '#f59e0b'};">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <div>
-            <h3 style="margin:0; font-size:17px; color:#111827;">${escapeHtml(sub.title)}</h3>
-            <p style="margin:4px 0 0; font-size:13px; color:#4b5563;">
-              Submitted by <strong>${escapeHtml(sub.student_name)}</strong> (${escapeHtml(sub.student_email)}) on ${dateStr}
-            </p>
-          </div>
-          <a href="${sub.file_url}" target="_blank" rel="noopener"
-             style="padding:8px 14px; background:#dbeafe; color:#1d4ed8; border-radius:6px; font-weight:600; font-size:13px; text-decoration:none;">
-            📎 Open File (${escapeHtml(sub.file_name)})
-          </a>
-        </div>
-
-        <form onsubmit="handleTeacherGrade(event, '${sub.id}')" style="display:flex; flex-wrap:wrap; gap:12px; background:#f9fafb; padding:14px; border-radius:6px; border:1px solid #e5e7eb;">
-          <div style="flex:1; min-width:220px;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Teacher Feedback</label>
-            <textarea name="feedback" required rows="3" placeholder="Write feedback for the student..."
-                      style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:6px;">${escapeHtml(sub.feedback || '')}</textarea>
-          </div>
-          <div style="width:170px;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Grade</label>
-            <input type="text" name="grade" required placeholder="e.g. 85/100"
-                   value="${isGraded ? escapeHtml(sub.grade) : ''}"
-                   style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:6px; margin-bottom:8px;" />
-            <button type="submit" class="btn btn-success" style="width:100%; padding:8px;">
-              Save Grade
-            </button>
-          </div>
-        </form>
-      </div>
-    `;
-  }).join('');
-}
-
-async function handleTeacherGrade(e, submissionId) {
-  e.preventDefault();
-  const form = e.target;
-  const grade = form.grade.value.trim();
-  const feedback = form.feedback.value.trim();
-  const btn = form.querySelector('button[type="submit"]');
-
-  if (!confirm(`Save grade "${grade}" for this submission?`)) return;
-
-  btn.disabled = true;
-  btn.innerText = 'Saving...';
-
-  const { data: res, error } = await db.rpc('grade_assignment_admin', {
-    p_admin_email: loggedInEmail,
-    p_submission_id: submissionId,
-    p_grade: grade,
-    p_feedback: feedback
-  });
-
-  btn.disabled = false;
-  btn.innerText = 'Save Grade';
-
-  if (error || !res || !res.success) {
-    alert((res && res.message) || (error && error.message) || 'Failed to save grade.');
-    return;
-  }
-
-  alert('✅ Grade and feedback saved!');
-  loadAssignmentPortal();
-}
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+          showMessageModal('Saved', 'Grade and feedback saved!', '✅');
+          loadAssignmentPortal();
+        }
+      });
+    }
 
     // ========== DIRECT SUPABASE STORAGE UPLOAD ==========
     async function uploadFilesToSupabase(fileObjects, folderName, filePrefix) {
@@ -2078,17 +2141,14 @@ function escapeHtml(str) {
       const servicesActionBtn = document.getElementById('services-header-action-btn');
       const servicesSubtitle = document.getElementById('services-subtitle');
       const manageUsersNavItem = document.getElementById('nav-item-manage-users');
-      const assignNav = document.getElementById('nav-assignment-portal');
-if (assignNav) {
-  const canAccessAssignments = (currentRole === 'user') || (currentRole === 'admin' && isCurrentAdminSuper);
-  assignNav.classList.toggle('hidden', !canAccessAssignments);
-}
+      const adminAssignNavItem = document.getElementById('nav-item-admin-assignments');
 
       menuGuest.classList.add('hidden');
       menuUser.classList.add('hidden');
       menuAdmin.classList.add('hidden');
       logoutFooter.classList.add('hidden');
       if (manageUsersNavItem) manageUsersNavItem.classList.add('hidden');
+      if (adminAssignNavItem) adminAssignNavItem.classList.add('hidden');
 
       if (currentRole === 'user') {
         menuUser.classList.remove('hidden');
@@ -2103,8 +2163,9 @@ if (assignNav) {
         menuAdmin.classList.remove('hidden');
         logoutFooter.classList.remove('hidden');
         subtitle.innerText = isCurrentAdminSuper ? 'Super Admin' : 'Administrator';
-        if (isCurrentAdminSuper && manageUsersNavItem) {
-          manageUsersNavItem.classList.remove('hidden');
+        if (isCurrentAdminSuper) {
+          if (manageUsersNavItem) manageUsersNavItem.classList.remove('hidden');
+          if (adminAssignNavItem) adminAssignNavItem.classList.remove('hidden');
         }
       } else {
         menuGuest.classList.remove('hidden');
@@ -2122,7 +2183,8 @@ if (assignNav) {
     function hideAllViews() {
       [
         'view-home', 'view-about', 'view-services', 'view-book', 'view-contact',
-        'auth-view', 'view-change-password', 'user-dashboard-view', 'admin-view'
+        'auth-view', 'view-change-password', 'user-dashboard-view', 'admin-view',
+        'section-assignment-portal'
       ].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
@@ -2144,6 +2206,13 @@ if (assignNav) {
       closeMobileSidebar();
       hideAllViews();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (page === 'assignment-portal' && (currentRole === 'user' || (currentRole === 'admin' && isCurrentAdminSuper))) {
+        document.getElementById('section-assignment-portal').classList.remove('hidden');
+        setActiveNavButton(currentRole === 'admin' ? 'nav-admin-assignments-btn' : 'nav-user-assignments-btn');
+        loadAssignmentPortal();
+        return;
+      }
 
       if (page === 'change-password' && (currentRole === 'user' || currentRole === 'admin')) {
         document.getElementById('view-change-password').classList.remove('hidden');
@@ -2217,7 +2286,7 @@ if (assignNav) {
       }
     }
 
-    function openAuthView(tab = 'login') {
+    function openAuthView(tab = 'login', fromAssignmentMenu = false) {
       closeMobileSidebar();
       hideAllViews();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2225,9 +2294,19 @@ if (assignNav) {
       const regForm = document.getElementById('register-form');
       if (loginForm) loginForm.reset();
       if (regForm) regForm.reset();
+
+      postLoginTarget = fromAssignmentMenu ? 'assignment-portal' : null;
+      const banner = document.getElementById('assignment-login-banner');
+      if (banner) {
+        banner.classList.toggle('hidden', !fromAssignmentMenu);
+      }
+
       document.getElementById('auth-view').classList.remove('hidden');
-      setActiveNavButton('nav-auth-btn');
+      setActiveNavButton(fromAssignmentMenu ? 'nav-guest-assignments-btn' : 'nav-auth-btn');
       switchAuthTab(tab);
+      if (fromAssignmentMenu) {
+        document.getElementById('login-email').focus();
+      }
     }
 
     // ========== CHANGE PASSWORD ==========
@@ -2495,7 +2574,7 @@ if (assignNav) {
       updateBookingDocUploadVisibility();
     }
 
-   function switchAuthTab(tab) {
+    function switchAuthTab(tab) {
       const loginPanel = document.getElementById('login-tab-panel');
       const regPanel = document.getElementById('register-tab-panel');
       const loginBtn = document.getElementById('tab-login-btn');
@@ -2548,7 +2627,6 @@ if (assignNav) {
       btn.innerText = 'Verifying & Creating Account...';
       msgEl.innerText = '';
 
-      // Server-side CAPTCHA verification (Step 3)
       const { data: capCheck, error: capErr } = await db.functions.invoke('verify-turnstile', {
         body: { token: registerCaptchaToken }
       });
@@ -2583,7 +2661,7 @@ if (assignNav) {
       }
     }
 
-   async function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
       const pass = document.getElementById('login-pass').value;
@@ -2599,32 +2677,11 @@ if (assignNav) {
       btn.disabled = true;
       errEl.innerText = '';
 
-     let postLoginTarget = null;
-
-function openAssignmentPortalFromMenu() {
-  // If already logged in, open the portal immediately
-  if (loggedInEmail) {
-    if (currentRole === 'admin' && !isCurrentAdminSuper) {
-      alert('Only Super Admins can access the Teacher Grading Desk.');
-      return;
-    }
-    navigateTo('assignment-portal');
-    return;
-  }
-
-  // Otherwise, show the shared Email/Password + Turnstile login screen
-  postLoginTarget = 'assignment-portal';
-  switchAuthTab('login');
-  const banner = document.getElementById('assignment-login-banner');
-  if (banner) banner.classList.remove('hidden');
-  document.getElementById('login-email').focus();
-}
-
-      // Server-side CAPTCHA verification (Step 3)
       const { data: capCheck, error: capErr } = await db.functions.invoke('verify-turnstile', {
         body: { token: loginCaptchaToken }
       });
-if (capErr || !capCheck || !capCheck.success) {
+
+      if (capErr || !capCheck || !capCheck.success) {
         btn.innerText = 'Login';
         btn.disabled = false;
         resetTurnstileWidgets();
@@ -2660,6 +2717,19 @@ if (capErr || !capCheck || !capCheck.success) {
         updateMenuForRole();
         document.getElementById('admin-display-name').innerText = res.adminName || loggedInEmail;
         await refreshAdminData(false);
+
+        if (postLoginTarget === 'assignment-portal') {
+          postLoginTarget = null;
+          const banner = document.getElementById('assignment-login-banner');
+          if (banner) banner.classList.add('hidden');
+          if (!isCurrentAdminSuper) {
+            errEl.innerText = 'Access denied: Only Super Admins can access the Teacher Grading Desk.';
+            return;
+          }
+          navigateTo('assignment-portal');
+          return;
+        }
+
         navigateTo('admin-orders', { skipFetch: true });
       } else {
         currentRole = 'user';
@@ -2671,30 +2741,17 @@ if (capErr || !capCheck || !capCheck.success) {
           ? `${loggedInName} (${loggedInEmail})`
           : loggedInEmail;
         await refreshUserDashboard(false);
-        const hasActiveNotices = userOrdersData.some(o => o.status === 'Pending' && o.paymentNotice);
-        navigateTo(hasActiveNotices ? 'user-dashboard' : 'services');
-      }
-     // Check if user opened Login via "Assignment Portal" on the menu bar
-      if (postLoginTarget === 'assignment-portal') {
-        postLoginTarget = null;
-        const banner = document.getElementById('assignment-login-banner');
-        if (banner) banner.classList.add('hidden');
 
-        if (currentRole === 'admin' && !isCurrentAdminSuper) {
-          errEl.innerText = 'Access denied: Only Super Admins can access the Teacher Grading Desk.';
+        if (postLoginTarget === 'assignment-portal') {
+          postLoginTarget = null;
+          const banner = document.getElementById('assignment-login-banner');
+          if (banner) banner.classList.add('hidden');
+          navigateTo('assignment-portal');
           return;
         }
 
-        if (currentRole === 'admin') {
-          document.getElementById('admin-display-name').innerText = res.adminName || loggedInEmail;
-        } else {
-          document.getElementById('user-display-email').innerText = loggedInName
-            ? `${loggedInName} (${loggedInEmail})`
-            : loggedInEmail;
-        }
-
-        navigateTo('assignment-portal');
-        return;
+        const hasActiveNotices = userOrdersData.some(o => o.status === 'Pending' && o.paymentNotice);
+        navigateTo(hasActiveNotices ? 'user-dashboard' : 'services');
       }
     }
 
@@ -2788,66 +2845,6 @@ if (capErr || !capCheck || !capCheck.success) {
         msgEl.innerText = err.message;
       }
     }
-
-    <section id="section-assignment-portal" class="content-section hidden" style="max-width:900px; margin:0 auto;">
-  <!-- ==================== STUDENT VIEW (role === 'user') ==================== -->
-  <div id="student-assignment-view" class="hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom:1px solid #e5e7eb; padding-bottom:12px;">
-      <div>
-        <h2 style="margin:0; color:#0f294a;">📚 Student Assignment Portal</h2>
-        <p style="margin:4px 0 0; color:#6b7280; font-size:14px;">Upload your assignment files and track grading status</p>
-      </div>
-      <button type="button" onclick="loadAssignmentPortal()" class="btn" style="padding:8px 14px;">↻ Refresh</button>
-    </div>
-
-    <!-- Upload Form -->
-    <form id="student-assignment-form" onsubmit="handleAssignmentUpload(event)" style="background:#fff; padding:20px; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:24px;">
-      <h3 style="margin-top:0; color:#1f2937;">Submit New Assignment</h3>
-
-      <div style="margin-bottom:14px;">
-        <label style="display:block; font-weight:600; margin-bottom:6px; font-size:14px;">Assignment Title</label>
-        <input type="text" id="assign-title" required placeholder="e.g., Research Paper - Module 2"
-               style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:6px;" />
-      </div>
-
-      <div style="margin-bottom:14px;">
-        <label style="display:block; font-weight:600; margin-bottom:6px; font-size:14px;">Upload Assignment File (PDF, DOCX, ZIP, Image — Max 15 MB)</label>
-        <input type="file" id="assign-file" required accept=".pdf,.doc,.docx,.txt,.zip,.png,.jpg,.jpeg"
-               style="width:100%; padding:8px; border:1px dashed #9ca3af; border-radius:6px; background:#f9fafb;" />
-      </div>
-
-      <div id="student-assign-msg" style="margin-bottom:10px; font-size:14px; font-weight:500;"></div>
-
-      <button type="submit" id="assign-submit-btn" class="btn btn-success" style="width:100%; padding:11px;">
-        Upload &amp; Submit Assignment
-      </button>
-    </form>
-
-    <!-- Student Submissions List -->
-    <h3 style="color:#1f2937; margin-bottom:12px;">My Submitted Assignments</h3>
-    <div id="student-submissions-list" style="display:flex; flex-direction:column; gap:14px;"></div>
-  </div>
-
-  <!-- ==================== TEACHER VIEW (Super Admin) ==================== -->
-  <div id="teacher-assignment-view" class="hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px; border-bottom:1px solid #e5e7eb; padding-bottom:12px;">
-      <div>
-        <h2 style="margin:0; color:#0f294a;">🎓 Teacher Grading Desk (Super Admin)</h2>
-        <p style="margin:4px 0 0; color:#6b7280; font-size:14px;">Review student uploads, assign grades, and post feedback</p>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <select id="teacher-assign-filter" onchange="renderTeacherSubmissions()" style="padding:8px 10px; border:1px solid #d1d5db; border-radius:6px;">
-          <option value="all">All Submissions</option>
-          <option value="Pending">Pending Review</option>
-          <option value="Graded">Graded</option>
-        </select>
-        <button type="button" onclick="loadAssignmentPortal()" class="btn" style="padding:8px 14px;">↻ Refresh</button>
-      </div>
-    </div>
-
-    <div id="teacher-submissions-list" style="display:flex; flex-direction:column; gap:16px;"></div>
-  </div>
-</section>
 
     // ========== USER DASHBOARD ==========
     async function refreshUserDashboard(silent = false) {
