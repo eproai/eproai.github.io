@@ -6,7 +6,6 @@
   <title>epro — Online Service & Assignment Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-  <script src="professional-icons.js"></script>
   <style>
     :root {
       --navy-dark: #0a192f;
@@ -33,6 +32,48 @@
     }
 
     .hidden { display: none !important; }
+
+    /* ========== VECTOR ICON SYSTEM ========== */
+    .ui-icon {
+      width: 1.05em;
+      height: 1.05em;
+      display: inline-block;
+      vertical-align: -0.16em;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-label-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .nav-label-wrap .ui-icon {
+      width: 16px;
+      height: 16px;
+      vertical-align: middle;
+    }
+
+    .badge .ui-icon,
+    .btn .ui-icon,
+    .doc-link-pill .ui-icon,
+    .modal-doc-open-btn .ui-icon,
+    .duty-toggle-pill .ui-icon {
+      width: 13px;
+      height: 13px;
+      vertical-align: -0.15em;
+    }
+
+    .eye-toggle-btn .ui-icon {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
 
     /* ========== LEFT SIDEBAR (DARK BLUE) ========== */
     .left-sidebar {
@@ -150,8 +191,11 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      text-align: center;
-      transition: background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, color 0.15s;
     }
 
     .logout-btn:hover {
@@ -180,10 +224,12 @@
       background: transparent;
       border: 1px solid rgba(255,255,255,0.25);
       color: #ffffff;
-      font-size: 20px;
-      padding: 4px 10px;
+      padding: 6px 10px;
       border-radius: 6px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .sidebar-overlay {
@@ -216,6 +262,9 @@
     .page-header h1, .page-header h2 {
       margin: 0;
       color: var(--navy-dark);
+      display: flex;
+      align-items: center;
+      gap: 9px;
     }
 
     .card {
@@ -454,7 +503,9 @@
 
     /* ========== BADGES & PILLS ========== */
     .badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 11.5px;
@@ -501,7 +552,9 @@
     .admin-comment { background: #ecfdf5; color: #065f46; border-left: 3px solid #10b981; }
 
     .doc-link-pill {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       background: #e8f0fe;
       color: #1967d2;
       padding: 4px 10px;
@@ -543,6 +596,9 @@
       font-weight: 600;
       cursor: pointer;
       font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
     }
 
     /* ========== USER ALERT BANNER & ADMIN CHAT ========== */
@@ -609,6 +665,9 @@
       gap: 5px;
     }
     .duty-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 11.5px;
@@ -644,6 +703,10 @@
       cursor: pointer;
       border-bottom: 3px solid transparent;
       margin-bottom: -2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
     .auth-tab-btn.active {
       color: var(--accent-blue);
@@ -676,9 +739,20 @@
     .modal-box.wide-modal { max-width: 560px; }
 
     .modal-icon {
-      font-size: 36px;
-      text-align: center;
-      margin-bottom: 8px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #eef4ff;
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .modal-icon .ui-icon {
+      width: 26px;
+      height: 26px;
     }
 
     .modal-title {
@@ -686,6 +760,10 @@
       font-size: 19px;
       color: var(--navy-dark);
       text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .modal-message {
@@ -720,6 +798,9 @@
       font-size: 13.5px;
       font-weight: 600;
       word-break: break-word;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .modal-doc-open-btn {
@@ -731,6 +812,9 @@
       font-size: 12.5px;
       font-weight: 600;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .modal-doc-open-btn.corrected { background: #188038; }
@@ -755,7 +839,9 @@
       <div style="width:32px; height:32px; border-radius:50%; background:#1a73e8; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;">epro</div>
       <strong id="mobile-portal-title">Service Portal</strong>
     </div>
-    <button type="button" class="mobile-menu-toggle" onclick="toggleMobileSidebar()">☰</button>
+    <button type="button" class="mobile-menu-toggle" onclick="toggleMobileSidebar()" aria-label="Toggle Menu">
+      <i data-icon="menu"></i>
+    </button>
   </div>
 
   <div id="sidebar-overlay" class="sidebar-overlay" onclick="closeMobileSidebar()"></div>
@@ -766,60 +852,95 @@
       <div class="sidebar-brand">
         <div class="circular-logo">epro</div>
         <h2 id="sidebar-brand-title" class="brand-title">Service Portal</h2>
-        <div id="sidebar-role-subtitle" class="brand-subtitle">Online Service & Booking</div>
+        <div id="sidebar-role-subtitle" class="brand-subtitle">Online Service &amp; Booking</div>
       </div>
 
       <!-- GUEST MENU -->
       <nav id="menu-guest" class="sidebar-menu-group">
-        <button type="button" id="nav-home-btn" class="left-nav-btn active-nav" onclick="navigateTo('home')">🏠 Home</button>
-        <button type="button" id="nav-services-btn" class="left-nav-btn" onclick="navigateTo('services')">🛠️ Services</button>
-        <button type="button" id="nav-about-btn" class="left-nav-btn" onclick="navigateTo('about')">ℹ️ About Us</button>
-        <button type="button" id="nav-contact-btn" class="left-nav-btn" onclick="navigateTo('contact')">📞 Contact</button>
-        <button type="button" id="nav-guest-assignments-btn" class="left-nav-btn" onclick="openAssignmentPortalFromMenu()">📚 Assignment Portal</button>
-        <button type="button" id="nav-auth-btn" class="left-nav-btn" onclick="openAuthView('login', false)">🔐 Login / Register</button>
+        <button type="button" id="nav-home-btn" class="left-nav-btn active-nav" onclick="navigateTo('home')">
+          <span class="nav-label-wrap"><i data-icon="home"></i><span>Home</span></span>
+        </button>
+        <button type="button" id="nav-services-btn" class="left-nav-btn" onclick="navigateTo('services')">
+          <span class="nav-label-wrap"><i data-icon="layers"></i><span>Services</span></span>
+        </button>
+        <button type="button" id="nav-about-btn" class="left-nav-btn" onclick="navigateTo('about')">
+          <span class="nav-label-wrap"><i data-icon="info"></i><span>About Us</span></span>
+        </button>
+        <button type="button" id="nav-contact-btn" class="left-nav-btn" onclick="navigateTo('contact')">
+          <span class="nav-label-wrap"><i data-icon="phone"></i><span>Contact</span></span>
+        </button>
+        <button type="button" id="nav-guest-assignments-btn" class="left-nav-btn" onclick="openAssignmentPortalFromMenu()">
+          <span class="nav-label-wrap"><i data-icon="book-open"></i><span>Assignment Portal</span></span>
+        </button>
+        <button type="button" id="nav-auth-btn" class="left-nav-btn" onclick="openAuthView('login', false)">
+          <span class="nav-label-wrap"><i data-icon="log-in"></i><span>Login / Register</span></span>
+        </button>
       </nav>
 
       <!-- BOOKING CUSTOMER MENU (NO ASSIGNMENT PORTAL) -->
       <nav id="menu-user" class="sidebar-menu-group hidden">
-        <button type="button" id="nav-user-services-btn" class="left-nav-btn" onclick="navigateTo('services')">🛠️ Browse Services</button>
-        <button type="button" id="nav-user-book-btn" class="left-nav-btn" onclick="navigateTo('book')">📝 Book a Service</button>
+        <button type="button" id="nav-user-services-btn" class="left-nav-btn" onclick="navigateTo('services')">
+          <span class="nav-label-wrap"><i data-icon="layers"></i><span>Browse Services</span></span>
+        </button>
+        <button type="button" id="nav-user-book-btn" class="left-nav-btn" onclick="navigateTo('book')">
+          <span class="nav-label-wrap"><i data-icon="file-plus"></i><span>Book a Service</span></span>
+        </button>
         <button type="button" id="nav-user-dash-btn" class="left-nav-btn" onclick="navigateTo('user-dashboard')">
-          <span>📋 My Bookings</span>
+          <span class="nav-label-wrap"><i data-icon="clipboard-list"></i><span>My Bookings</span></span>
           <span id="sidebar-user-notif-badge" class="nav-pill-count hidden">0</span>
         </button>
-        <button type="button" id="nav-user-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">🔑 Change Password</button>
+        <button type="button" id="nav-user-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">
+          <span class="nav-label-wrap"><i data-icon="key"></i><span>Change Password</span></span>
+        </button>
       </nav>
 
       <!-- STUDENT MENU (ISOLATED — NO BOOKINGS OR SERVICES) -->
       <nav id="menu-student" class="sidebar-menu-group hidden">
-        <button type="button" id="nav-student-assignments-btn" class="left-nav-btn active-nav" onclick="navigateTo('assignment-portal')">📚 Assignment Portal</button>
-        <button type="button" id="nav-student-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">🔑 Change Password</button>
+        <button type="button" id="nav-student-assignments-btn" class="left-nav-btn active-nav" onclick="navigateTo('assignment-portal')">
+          <span class="nav-label-wrap"><i data-icon="book-open"></i><span>Assignment Portal</span></span>
+        </button>
+        <button type="button" id="nav-student-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">
+          <span class="nav-label-wrap"><i data-icon="key"></i><span>Change Password</span></span>
+        </button>
       </nav>
 
       <!-- ADMIN MENU -->
       <nav id="menu-admin" class="sidebar-menu-group hidden">
-        <button type="button" id="nav-admin-orders-btn" class="left-nav-btn" onclick="navigateTo('admin-orders')">📦 Customer Orders</button>
+        <button type="button" id="nav-admin-orders-btn" class="left-nav-btn" onclick="navigateTo('admin-orders')">
+          <span class="nav-label-wrap"><i data-icon="package"></i><span>Customer Orders</span></span>
+        </button>
         <button type="button" id="nav-admin-messages-btn" class="left-nav-btn" onclick="navigateTo('admin-messages')">
-          <span>💬 Admin Messages</span>
+          <span class="nav-label-wrap"><i data-icon="message-square"></i><span>Admin Messages</span></span>
           <span id="sidebar-admin-msg-badge" class="nav-pill-count hidden">0</span>
         </button>
         <button type="button" id="nav-admin-services-btn" class="left-nav-btn" onclick="navigateTo('admin-services')">
-          <span>🛠️ Manage Services</span>
+          <span class="nav-label-wrap"><i data-icon="sliders"></i><span>Manage Services</span></span>
           <span id="sidebar-admin-srv-badge" class="nav-pill-count hidden">0</span>
         </button>
         <div id="nav-item-manage-users" class="hidden">
-          <button type="button" id="nav-admin-users-btn" class="left-nav-btn" onclick="navigateTo('admin-users')">👥 Manage Users</button>
+          <button type="button" id="nav-admin-users-btn" class="left-nav-btn" onclick="navigateTo('admin-users')">
+            <span class="nav-label-wrap"><i data-icon="users"></i><span>Manage Users</span></span>
+          </button>
         </div>
         <div id="nav-item-admin-assignments" class="hidden">
-          <button type="button" id="nav-admin-assignments-btn" class="left-nav-btn" onclick="navigateTo('assignment-portal')">📚 Assignment Portal</button>
+          <button type="button" id="nav-admin-assignments-btn" class="left-nav-btn" onclick="navigateTo('assignment-portal')">
+            <span class="nav-label-wrap"><i data-icon="book-open"></i><span>Assignment Portal</span></span>
+          </button>
         </div>
-        <button type="button" id="nav-admin-admins-btn" class="left-nav-btn" onclick="navigateTo('admin-admins')">🛡️ Manage Admins</button>
-        <button type="button" id="nav-admin-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">🔑 Change Password</button>
+        <button type="button" id="nav-admin-admins-btn" class="left-nav-btn" onclick="navigateTo('admin-admins')">
+          <span class="nav-label-wrap"><i data-icon="shield"></i><span>Manage Admins</span></span>
+        </button>
+        <button type="button" id="nav-admin-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">
+          <span class="nav-label-wrap"><i data-icon="key"></i><span>Change Password</span></span>
+        </button>
       </nav>
     </div>
 
     <div id="sidebar-logout-footer" class="sidebar-footer hidden">
-      <button type="button" class="logout-btn" onclick="confirmLogout()">🚪 Logout</button>
+      <button type="button" class="logout-btn" onclick="confirmLogout()">
+        <i data-icon="log-out"></i>
+        <span>Logout</span>
+      </button>
     </div>
   </aside>
 
@@ -832,14 +953,20 @@
         <h1>Fast, Reliable Digital &amp; Document Services</h1>
         <p>Book professional services online, upload required documents securely, track progress in real time, and download completed files directly from your dashboard.</p>
         <div style="display:flex; flex-wrap:wrap; gap:10px;">
-          <button type="button" class="btn" onclick="navigateTo('services')">Explore Services</button>
-          <button type="button" class="btn btn-outline" onclick="openAuthView('login', false)">Login / Register</button>
+          <button type="button" class="btn" onclick="navigateTo('services')">
+            <i data-icon="layers"></i> Explore Services
+          </button>
+          <button type="button" class="btn btn-outline" onclick="openAuthView('login', false)">
+            <i data-icon="log-in"></i> Login / Register
+          </button>
         </div>
       </div>
 
       <div class="page-header">
         <h2>Featured Services</h2>
-        <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('services')">View All Services →</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('services')">
+          View All Services <i data-icon="arrow-right"></i>
+        </button>
       </div>
       <div id="home-featured-services" class="services-grid"></div>
     </section>
@@ -847,7 +974,7 @@
     <!-- ================= ABOUT VIEW ================= -->
     <section id="view-about" class="hidden">
       <div class="page-header">
-        <h2>About Us</h2>
+        <h2><i data-icon="info"></i> About Us</h2>
       </div>
       <div class="card">
         <h3 style="margin-top:0;">Streamlined Service Delivery</h3>
@@ -861,7 +988,7 @@
     <section id="view-services" class="hidden">
       <div class="page-header">
         <div>
-          <h2>Available Services</h2>
+          <h2><i data-icon="layers"></i> Available Services</h2>
           <small id="services-subtitle" style="color:#5f6368;">Browse available services</small>
         </div>
         <button type="button" id="services-header-action-btn" class="btn btn-sm" onclick="openAuthView('login', false)">Login / Register to Book</button>
@@ -872,8 +999,10 @@
     <!-- ================= BOOK A SERVICE VIEW ================= -->
     <section id="view-book" class="hidden">
       <div class="page-header">
-        <h2>Book a Service</h2>
-        <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('services')">← Back to Services</button>
+        <h2><i data-icon="file-plus"></i> Book a Service</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('services')">
+          <i data-icon="arrow-left"></i> Back to Services
+        </button>
       </div>
 
       <div class="card" style="max-width:640px;">
@@ -905,7 +1034,9 @@
             <textarea id="book-user-comments" rows="3" placeholder="Add notes or instructions for the administrator..."></textarea>
           </div>
 
-          <button type="submit" id="book-btn" class="btn">Save &amp; Confirm Booking</button>
+          <button type="submit" id="book-btn" class="btn">
+            <i data-icon="save"></i> Save &amp; Confirm Booking
+          </button>
           <p id="booking-msg" style="margin-top:12px; font-weight:600;"></p>
         </form>
       </div>
@@ -914,7 +1045,7 @@
     <!-- ================= CONTACT VIEW ================= -->
     <section id="view-contact" class="hidden">
       <div class="page-header">
-        <h2>Contact Us</h2>
+        <h2><i data-icon="phone"></i> Contact Us</h2>
       </div>
       <div class="card" style="max-width:600px;">
         <p style="margin-top:0; line-height:1.6;">Need help with a booking or account access? Reach out to our support team or log in to check updates under <strong>My Bookings</strong>.</p>
@@ -929,12 +1060,14 @@
         <div class="auth-tabs">
           <button type="button" id="tab-login-btn" class="auth-tab-btn active" onclick="switchAuthTab('login')">Login</button>
           <button type="button" id="tab-register-btn" class="auth-tab-btn" onclick="switchAuthTab('register')">Register</button>
-          <button type="button" id="tab-mode-switch-btn" class="auth-tab-btn" onclick="toggleAuthPortalMode()">📚 Student Portal</button>
+          <button type="button" id="tab-mode-switch-btn" class="auth-tab-btn" onclick="toggleAuthPortalMode()">
+            <i data-icon="graduation-cap"></i><span>Student Portal</span>
+          </button>
         </div>
 
         <!-- STUDENT PORTAL BANNER -->
         <div id="assignment-login-banner" class="hidden" style="background:#eef4ff; border-left:4px solid #1a56db; color:#1e3a8a; padding:10px 12px; border-radius:6px; margin-bottom:14px; font-size:13px;">
-          <strong>🎓 Student Assignment Portal:</strong> Log in or register a student account below. Student accounts are strictly for assignments and do not have access to service bookings.
+          <strong><i data-icon="graduation-cap"></i> Student Assignment Portal:</strong> Log in or register a student account below. Student accounts are strictly for assignments and do not have access to service bookings.
         </div>
 
         <!-- LOGIN TAB -->
@@ -946,7 +1079,9 @@
             <label>Password <span class="req-star">*</span></label>
             <div class="password-wrapper">
               <input type="password" id="login-pass" placeholder="Enter your password" required />
-              <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('login-pass')" title="Show/Hide Password">👁️</button>
+              <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('login-pass', this)" title="Show/Hide Password" aria-label="Toggle Password Visibility">
+                <i data-icon="eye"></i>
+              </button>
             </div>
 
             <div style="text-align:right; margin-bottom:14px;">
@@ -977,13 +1112,17 @@
             <label>Password <span class="req-star">*</span></label>
             <div class="password-wrapper">
               <input type="password" id="reg-pass" placeholder="Minimum 4 characters" minlength="4" required />
-              <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('reg-pass')" title="Show/Hide Password">👁️</button>
+              <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('reg-pass', this)" title="Show/Hide Password" aria-label="Toggle Password Visibility">
+                <i data-icon="eye"></i>
+              </button>
             </div>
 
             <label>Confirm Password <span class="req-star">*</span></label>
             <div class="password-wrapper">
               <input type="password" id="reg-pass-confirm" placeholder="Re-enter password" minlength="4" required />
-              <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('reg-pass-confirm')" title="Show/Hide Password">👁️</button>
+              <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('reg-pass-confirm', this)" title="Show/Hide Password" aria-label="Toggle Password Visibility">
+                <i data-icon="eye"></i>
+              </button>
             </div>
 
             <div id="register-turnstile"
@@ -1003,7 +1142,7 @@
     <!-- ================= CHANGE PASSWORD VIEW ================= -->
     <section id="view-change-password" class="hidden">
       <div class="page-header">
-        <h2>Change Password</h2>
+        <h2><i data-icon="key"></i> Change Password</h2>
       </div>
       <div class="card" style="max-width:460px;">
         <p id="change-pass-account-info" style="font-size:13.5px; color:#5f6368; margin-top:0;"></p>
@@ -1011,22 +1150,30 @@
           <label>Current Password <span class="req-star">*</span></label>
           <div class="password-wrapper">
             <input type="password" id="cp-current-pass" required />
-            <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('cp-current-pass')">👁️</button>
+            <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('cp-current-pass', this)" aria-label="Toggle Password Visibility">
+              <i data-icon="eye"></i>
+            </button>
           </div>
 
           <label>New Password <span class="req-star">*</span></label>
           <div class="password-wrapper">
             <input type="password" id="cp-new-pass" minlength="4" required />
-            <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('cp-new-pass')">👁️</button>
+            <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('cp-new-pass', this)" aria-label="Toggle Password Visibility">
+              <i data-icon="eye"></i>
+            </button>
           </div>
 
           <label>Confirm New Password <span class="req-star">*</span></label>
           <div class="password-wrapper">
             <input type="password" id="cp-confirm-pass" minlength="4" required />
-            <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('cp-confirm-pass')">👁️</button>
+            <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('cp-confirm-pass', this)" aria-label="Toggle Password Visibility">
+              <i data-icon="eye"></i>
+            </button>
           </div>
 
-          <button type="submit" id="cp-submit-btn" class="btn">Save New Password</button>
+          <button type="submit" id="cp-submit-btn" class="btn">
+            <i data-icon="save"></i> Save New Password
+          </button>
           <p id="cp-msg" style="margin-top:10px; font-weight:600;"></p>
         </form>
       </div>
@@ -1036,17 +1183,23 @@
     <section id="user-dashboard-view" class="hidden">
       <div class="page-header">
         <div>
-          <h2>My Bookings</h2>
+          <h2><i data-icon="clipboard-list"></i> My Bookings</h2>
           <small id="user-display-email" style="color:#5f6368;"></small>
         </div>
         <div style="display:flex; gap:8px;">
-          <button type="button" id="user-refresh-btn" class="btn btn-outline btn-sm" onclick="refreshUserDashboard(false)">↻ Refresh</button>
-          <button type="button" class="btn btn-sm" onclick="navigateTo('book')">+ New Booking</button>
+          <button type="button" id="user-refresh-btn" class="btn btn-outline btn-sm" onclick="refreshUserDashboard(false)">
+            <i data-icon="refresh-cw"></i> Refresh
+          </button>
+          <button type="button" class="btn btn-sm" onclick="navigateTo('book')">
+            <i data-icon="plus"></i> New Booking
+          </button>
         </div>
       </div>
 
       <div id="user-notifications-banner" class="user-alert-banner hidden">
-        <strong style="color:#92400e; display:block; margin-bottom:6px;">🔔 Active Payment / Action Notices</strong>
+        <strong style="color:#92400e; display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+          <i data-icon="bell"></i> Active Payment / Action Notices
+        </strong>
         <div id="user-notifications-list"></div>
       </div>
 
@@ -1098,7 +1251,9 @@
           </div>
           <div id="admin-assigned-duties-header" style="margin-top:6px;"></div>
         </div>
-        <button type="button" id="refresh-btn" class="btn btn-outline btn-sm" onclick="refreshAdminData(false)">↻ Refresh</button>
+        <button type="button" id="refresh-btn" class="btn btn-outline btn-sm" onclick="refreshAdminData(false)">
+          <i data-icon="refresh-cw"></i> Refresh
+        </button>
       </div>
 
       <!-- KPI CARDS (ORDERS TAB) -->
@@ -1172,7 +1327,9 @@
             <label>Message <span class="req-star">*</span></label>
             <textarea id="admin-msg-body" rows="3" placeholder="Write message to admins..." required></textarea>
             <div style="display:flex; justify-content:flex-end;">
-              <button type="submit" class="btn btn-sm" id="send-admin-msg-btn">📤 Send Message</button>
+              <button type="submit" class="btn btn-sm" id="send-admin-msg-btn">
+                <i data-icon="send"></i> Send Message
+              </button>
             </div>
           </form>
         </div>
@@ -1193,10 +1350,10 @@
       <!-- TAB 3: MANAGE SERVICES -->
       <div id="dash-tab-services" class="hidden">
         <div id="regular-admin-service-note" class="user-alert-banner hidden">
-          ℹ️ Services added by regular admins are saved as <strong>Pending Approval</strong> until approved by the Super Admin.
+          <i data-icon="info"></i> Services added by regular admins are saved as <strong>Pending Approval</strong> until approved by the Super Admin.
         </div>
         <div id="super-admin-pending-services-banner" class="user-alert-banner hidden">
-          ⏳ There are services awaiting your <strong>Super Admin Approval</strong> in the table below.
+          <i data-icon="clock"></i> There are services awaiting your <strong>Super Admin Approval</strong> in the table below.
         </div>
 
         <div class="card">
@@ -1228,7 +1385,9 @@
               </div>
             </div>
 
-            <button type="submit" id="add-srv-btn" class="btn btn-sm">+ Save Service</button>
+            <button type="submit" id="add-srv-btn" class="btn btn-sm">
+              <i data-icon="plus"></i> Save Service
+            </button>
           </form>
         </div>
 
@@ -1286,11 +1445,15 @@
                 <label>Initial Password <span class="req-star">*</span></label>
                 <div class="password-wrapper">
                   <input type="password" id="new-user-pass" minlength="4" required />
-                  <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('new-user-pass')">👁️</button>
+                  <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('new-user-pass', this)" aria-label="Toggle Password Visibility">
+                    <i data-icon="eye"></i>
+                  </button>
                 </div>
               </div>
             </div>
-            <button type="submit" id="admin-add-user-btn" class="btn btn-sm">+ Create User</button>
+            <button type="submit" id="admin-add-user-btn" class="btn btn-sm">
+              <i data-icon="user-plus"></i> Create User
+            </button>
           </form>
         </div>
 
@@ -1324,7 +1487,7 @@
       <!-- TAB 5: MANAGE ADMINS -->
       <div id="dash-tab-admins" class="hidden">
         <div id="regular-admin-notice-card" class="user-alert-banner hidden">
-          🔒 Only the <strong>Super Admin</strong> can add, edit, suspend, delete, or change duty assignments for administrators.
+          <i data-icon="lock"></i> Only the <strong>Super Admin</strong> can add, edit, suspend, delete, or change duty assignments for administrators.
         </div>
 
         <div id="add-admin-card" class="card hidden">
@@ -1343,19 +1506,29 @@
                 <label>Initial Password <span class="req-star">*</span></label>
                 <div class="password-wrapper">
                   <input type="password" id="new-admin-pass" minlength="4" required />
-                  <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('new-admin-pass')">👁️</button>
+                  <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('new-admin-pass', this)" aria-label="Toggle Password Visibility">
+                    <i data-icon="eye"></i>
+                  </button>
                 </div>
               </div>
             </div>
 
             <label>Assigned Order Duties <span class="req-star">*</span></label>
             <div style="display:flex; flex-wrap:wrap; gap:14px; margin-bottom:14px;">
-              <label style="font-weight:500;"><input type="checkbox" name="new-admin-duty" value="none" checked /> 📋 Service with No Docs</label>
-              <label style="font-weight:500;"><input type="checkbox" name="new-admin-duty" value="upload_only" /> 📄 Service with Docs (No Correction)</label>
-              <label style="font-weight:500;"><input type="checkbox" name="new-admin-duty" value="correction" /> 📝 Service with Docs + Correction</label>
+              <label style="font-weight:500; display:inline-flex; align-items:center; gap:6px;">
+                <input type="checkbox" name="new-admin-duty" value="none" checked /> <i data-icon="file"></i> Service with No Docs
+              </label>
+              <label style="font-weight:500; display:inline-flex; align-items:center; gap:6px;">
+                <input type="checkbox" name="new-admin-duty" value="upload_only" /> <i data-icon="file-text"></i> Service with Docs (No Correction)
+              </label>
+              <label style="font-weight:500; display:inline-flex; align-items:center; gap:6px;">
+                <input type="checkbox" name="new-admin-duty" value="correction" /> <i data-icon="file-check"></i> Service with Docs + Correction
+              </label>
             </div>
 
-            <button type="submit" id="add-admin-btn" class="btn btn-sm">+ Register Admin</button>
+            <button type="submit" id="add-admin-btn" class="btn btn-sm">
+              <i data-icon="user-plus"></i> Register Admin
+            </button>
           </form>
         </div>
 
@@ -1387,10 +1560,12 @@
       <div id="student-assignment-view" class="hidden">
         <div class="page-header" style="border-bottom:1px solid #e5e7eb; padding-bottom:12px;">
           <div>
-            <h2>📚 Student Assignment Portal</h2>
+            <h2><i data-icon="book-open"></i> Student Assignment Portal</h2>
             <p id="student-portal-welcome" style="margin:4px 0 0; color:#6b7280; font-size:14px;">Upload your assignment files and track grading status</p>
           </div>
-          <button type="button" onclick="loadAssignmentPortal()" class="btn btn-outline btn-sm">↻ Refresh</button>
+          <button type="button" onclick="loadAssignmentPortal()" class="btn btn-outline btn-sm">
+            <i data-icon="refresh-cw"></i> Refresh
+          </button>
         </div>
 
         <form id="student-assignment-form" onsubmit="handleAssignmentUpload(event)" class="card">
@@ -1406,7 +1581,7 @@
           <div id="student-assign-msg" style="margin-bottom:10px; font-size:14px; font-weight:500;"></div>
 
           <button type="submit" id="assign-submit-btn" class="btn btn-success" style="width:100%;">
-            Upload &amp; Submit Assignment
+            <i data-icon="upload"></i> Upload &amp; Submit Assignment
           </button>
         </form>
 
@@ -1418,7 +1593,7 @@
       <div id="teacher-assignment-view" class="hidden">
         <div class="page-header" style="border-bottom:1px solid #e5e7eb; padding-bottom:12px;">
           <div>
-            <h2>🎓 Teacher Grading Desk (Super Admin)</h2>
+            <h2><i data-icon="graduation-cap"></i> Teacher Grading Desk (Super Admin)</h2>
             <p style="margin:4px 0 0; color:#6b7280; font-size:14px;">Review student uploads, assign grades, and post feedback</p>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
@@ -1427,7 +1602,9 @@
               <option value="Pending">Pending Review</option>
               <option value="Graded">Graded</option>
             </select>
-            <button type="button" onclick="loadAssignmentPortal()" class="btn btn-outline btn-sm">↻ Refresh</button>
+            <button type="button" onclick="loadAssignmentPortal()" class="btn btn-outline btn-sm">
+              <i data-icon="refresh-cw"></i> Refresh
+            </button>
           </div>
         </div>
 
@@ -1440,7 +1617,7 @@
   <!-- ================= CONFIRMATION MODAL ================= -->
   <div id="confirm-modal" class="modal-backdrop hidden" onclick="closeConfirmModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <div id="modal-icon" class="modal-icon">❓</div>
+      <div id="modal-icon" class="modal-icon"><i data-icon="help-circle"></i></div>
       <h3 id="modal-title" class="modal-title">Confirm</h3>
       <p id="modal-message" class="modal-message"></p>
       <div class="modal-buttons">
@@ -1453,7 +1630,7 @@
   <!-- ================= MESSAGE ALERT MODAL ================= -->
   <div id="message-modal" class="modal-backdrop hidden" onclick="closeMessageModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <div id="msg-modal-icon" class="modal-icon">ℹ️</div>
+      <div id="msg-modal-icon" class="modal-icon"><i data-icon="info"></i></div>
       <h3 id="msg-modal-title" class="modal-title">Notice</h3>
       <p id="msg-modal-text" class="modal-message"></p>
       <div class="modal-buttons">
@@ -1465,7 +1642,7 @@
   <!-- ================= FORGOT PASSWORD MODAL ================= -->
   <div id="forgot-modal" class="modal-backdrop hidden" onclick="closeForgotModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-icon">🔑</div>
+      <div class="modal-icon"><i data-icon="key"></i></div>
       <h3 class="modal-title">Reset Password</h3>
       <p class="modal-message">
         Email notifications are disabled. Please contact the <strong>Super Admin</strong> to reset your password, then log in and use <strong>Change Password</strong> in the sidebar.
@@ -1479,11 +1656,13 @@
   <!-- ================= VIEW NOTICE MODAL ================= -->
   <div id="view-notice-modal" class="modal-backdrop hidden" onclick="closeViewNoticeModal()">
     <div class="modal-box wide-modal" onclick="event.stopPropagation()">
-      <h3 class="modal-title">🔔 Payment / Order Notification</h3>
+      <h3 class="modal-title"><i data-icon="bell"></i> Payment / Order Notification</h3>
       <p id="view-notice-meta" style="font-size:12.5px; color:#5f6368; text-align:center; margin-bottom:12px;"></p>
       <div id="view-notice-body" style="background:#fffbeb; border-left:4px solid #f59e0b; padding:14px; border-radius:8px; white-space:pre-wrap; font-size:14px; line-height:1.5;"></div>
       <div class="modal-buttons">
-        <button type="button" id="view-notice-edit-btn" class="btn btn-warning btn-sm hidden">✏️ Edit / Re-send Notice</button>
+        <button type="button" id="view-notice-edit-btn" class="btn btn-warning btn-sm hidden">
+          <i data-icon="edit"></i> Edit / Re-send Notice
+        </button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="closeViewNoticeModal()">Close</button>
       </div>
     </div>
@@ -1492,7 +1671,7 @@
   <!-- ================= VIEW DOCUMENTS MODAL ================= -->
   <div id="view-docs-modal" class="modal-backdrop hidden" onclick="closeViewDocsModal()">
     <div class="modal-box wide-modal" onclick="event.stopPropagation()">
-      <h3 id="view-docs-title" class="modal-title">📄 Documents</h3>
+      <h3 id="view-docs-title" class="modal-title"><i data-icon="file-text"></i> Documents</h3>
       <p id="view-docs-meta" style="font-size:12.5px; color:#5f6368; text-align:center; margin-bottom:14px;"></p>
       <div id="view-docs-list"></div>
       <div class="modal-buttons">
@@ -1504,7 +1683,7 @@
   <!-- ================= NOTIFY CUSTOMER MODAL ================= -->
   <div id="notify-customer-modal" class="modal-backdrop hidden" onclick="closeNotifyCustomerModal()">
     <div class="modal-box wide-modal" onclick="event.stopPropagation()">
-      <h3 class="modal-title">🔔 Notify Customer</h3>
+      <h3 class="modal-title"><i data-icon="bell"></i> Notify Customer</h3>
       <p id="notify-order-summary" style="font-size:13px; color:#475569; text-align:center; margin-bottom:12px;"></p>
       <div id="notify-previous-box" class="hidden" style="margin-bottom:12px;"></div>
 
@@ -1518,7 +1697,9 @@
       <p id="notify-modal-err" style="color:#d93025; font-size:13px; margin:0;"></p>
 
       <div class="modal-buttons">
-        <button type="button" id="submit-notify-customer-btn" class="btn btn-warning btn-sm" onclick="submitCustomerNotification()">🔔 Send Notification</button>
+        <button type="button" id="submit-notify-customer-btn" class="btn btn-warning btn-sm" onclick="submitCustomerNotification()">
+          <i data-icon="bell"></i> Send Notification
+        </button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="closeNotifyCustomerModal()">Cancel</button>
       </div>
     </div>
@@ -1552,13 +1733,15 @@
   <!-- ================= RESET USER PASSWORD MODAL ================= -->
   <div id="reset-user-pass-modal" class="modal-backdrop hidden" onclick="closeResetUserPassModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <h3 class="modal-title">Reset User Password</h3>
+      <h3 class="modal-title"><i data-icon="key"></i> Reset User Password</h3>
       <p id="reset-user-pass-summary" class="modal-message"></p>
       <form onsubmit="submitAdminResetUserPassword(event)">
         <label>New Password <span class="req-star">*</span></label>
         <div class="password-wrapper">
           <input type="password" id="admin-new-user-pass-input" minlength="4" required />
-          <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('admin-new-user-pass-input')">👁️</button>
+          <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('admin-new-user-pass-input', this)" aria-label="Toggle Password Visibility">
+            <i data-icon="eye"></i>
+          </button>
         </div>
         <div class="modal-buttons">
           <button type="submit" id="admin-reset-user-pass-btn" class="btn btn-sm">Update Password</button>
@@ -1571,13 +1754,15 @@
   <!-- ================= RESET ADMIN PASSWORD MODAL ================= -->
   <div id="reset-admin-pass-modal" class="modal-backdrop hidden" onclick="closeResetAdminPassModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <h3 class="modal-title">Reset Admin Password</h3>
+      <h3 class="modal-title"><i data-icon="key"></i> Reset Admin Password</h3>
       <p id="reset-admin-pass-summary" class="modal-message"></p>
       <form onsubmit="submitAdminResetOtherAdminPassword(event)">
         <label>New Password <span class="req-star">*</span></label>
         <div class="password-wrapper">
           <input type="password" id="admin-new-other-admin-pass-input" minlength="4" required />
-          <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('admin-new-other-admin-pass-input')">👁️</button>
+          <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('admin-new-other-admin-pass-input', this)" aria-label="Toggle Password Visibility">
+            <i data-icon="eye"></i>
+          </button>
         </div>
         <div class="modal-buttons">
           <button type="submit" id="admin-reset-other-admin-pass-btn" class="btn btn-sm">Update Password</button>
@@ -1590,7 +1775,7 @@
   <!-- ================= EDIT ADMIN MODAL ================= -->
   <div id="edit-admin-modal" class="modal-backdrop hidden" onclick="closeEditAdminModal()">
     <div class="modal-box wide-modal" style="max-width:480px;" onclick="event.stopPropagation()">
-      <h3 class="modal-title">Edit Administrator</h3>
+      <h3 class="modal-title"><i data-icon="edit"></i> Edit Administrator</h3>
       <p id="edit-admin-summary" class="modal-message"></p>
       <form onsubmit="submitUpdateAdminDetails(event)">
         <label>Admin Name <span class="req-star">*</span></label>
@@ -1601,9 +1786,15 @@
 
         <label>Assigned Order Duties</label>
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
-          <label style="font-weight:500;"><input type="checkbox" name="edit-admin-duty" value="none" /> 📋 Service with No Docs</label>
-          <label style="font-weight:500;"><input type="checkbox" name="edit-admin-duty" value="upload_only" /> 📄 Service with Docs (No Correction)</label>
-          <label style="font-weight:500;"><input type="checkbox" name="edit-admin-duty" value="correction" /> 📝 Service with Docs + Correction</label>
+          <label style="font-weight:500; display:inline-flex; align-items:center; gap:6px;">
+            <input type="checkbox" name="edit-admin-duty" value="none" /> <i data-icon="file"></i> Service with No Docs
+          </label>
+          <label style="font-weight:500; display:inline-flex; align-items:center; gap:6px;">
+            <input type="checkbox" name="edit-admin-duty" value="upload_only" /> <i data-icon="file-text"></i> Service with Docs (No Correction)
+          </label>
+          <label style="font-weight:500; display:inline-flex; align-items:center; gap:6px;">
+            <input type="checkbox" name="edit-admin-duty" value="correction" /> <i data-icon="file-check"></i> Service with Docs + Correction
+          </label>
         </div>
 
         <div class="modal-buttons">
@@ -1618,7 +1809,7 @@
   <div id="edit-service-modal" class="modal-backdrop hidden" onclick="closeEditServiceModal()">
     <div class="modal-box wide-modal" style="max-width:480px;" onclick="event.stopPropagation()">
       <h3 class="modal-title">
-        ✏️ Edit Service <span class="badge badge-super-admin" style="font-size:11px; vertical-align:middle;">👑 Super Admin</span>
+        <i data-icon="edit"></i> Edit Service <span class="badge badge-super-admin" style="font-size:11px; vertical-align:middle;"><i data-icon="crown"></i> Super Admin</span>
       </h3>
       <p id="edit-service-summary" class="modal-message" style="margin-bottom:12px;"></p>
       <form onsubmit="confirmUpdateServiceDetails(event)">
@@ -1647,6 +1838,72 @@
   </div>
 
   <script>
+    // ====== CRISP VECTOR SVG ICON REGISTRY ======
+    const ICONS = {
+      'home': '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+      'layers': '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+      'briefcase': '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+      'info': '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+      'phone': '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+      'book-open': '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+      'graduation-cap': '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+      'lock': '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      'log-in': '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>',
+      'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+      'file-plus': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>',
+      'clipboard-list': '<rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+      'key': '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
+      'package': '<line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+      'message-square': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+      'sliders': '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+      'users': '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      'user': '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+      'user-plus': '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
+      'shield': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      'menu': '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
+      'eye': '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+      'eye-off': '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
+      'bell': '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+      'refresh-cw': '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+      'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      'send': '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+      'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+      'file': '<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>',
+      'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>',
+      'file-check': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/>',
+      'paperclip': '<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+      'check-circle': '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+      'check': '<polyline points="20 6 9 17 4 12"/>',
+      'x': '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+      'x-circle': '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',
+      'alert-triangle': '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+      'help-circle': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+      'save': '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+      'trash-2': '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+      'edit': '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+      'crown': '<path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/><line x1="3" y1="20" x2="21" y2="20"/>',
+      'megaphone': '<path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+      'reply': '<polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
+      'plus': '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+      'minus': '<line x1="5" y1="12" x2="19" y2="12"/>',
+      'external-link': '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+      'arrow-left': '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+      'arrow-right': '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>'
+    };
+
+    function icon(name, extraClass = '') {
+      const paths = ICONS[name] || ICONS['info'];
+      const cls = extraClass ? `ui-icon ${extraClass}` : 'ui-icon';
+      return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+    }
+
+    function hydrateIcons(root = document) {
+      root.querySelectorAll('i[data-icon]').forEach(el => {
+        const name = el.getAttribute('data-icon');
+        el.outerHTML = icon(name);
+      });
+    }
+
     // ====== REPLACE WITH YOUR SUPABASE PROJECT CREDENTIALS ======
     const SUPABASE_URL = "https://lgsjinlfsltytzjfbjsk.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_nSeLKIzei7SQW90HiuoSJg_g39WafpP";
@@ -1655,9 +1912,9 @@
     const MAX_SINGLE_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per file
 
     const DUTY_META = {
-      none: { key: 'none', shortLabel: 'No Docs', fullLabel: 'Service with No Docs', icon: '📋' },
-      upload_only: { key: 'upload_only', shortLabel: 'Docs Only', fullLabel: 'Service with Docs (No Correction)', icon: '📄' },
-      correction: { key: 'correction', shortLabel: 'Docs + Correction', fullLabel: 'Service with Docs + Correction', icon: '📝' }
+      none: { key: 'none', shortLabel: 'No Docs', fullLabel: 'Service with No Docs', iconName: 'file' },
+      upload_only: { key: 'upload_only', shortLabel: 'Docs Only', fullLabel: 'Service with Docs (No Correction)', iconName: 'file-text' },
+      correction: { key: 'correction', shortLabel: 'Docs + Correction', fullLabel: 'Service with Docs + Correction', iconName: 'file-check' }
     };
     const ALL_DUTY_KEYS = ['none', 'upload_only', 'correction'];
 
@@ -1708,6 +1965,7 @@
     }
 
     window.onload = () => {
+      hydrateIcons();
       resetAppOnLoad();
     };
 
@@ -1766,7 +2024,7 @@
         if (currentRole === 'student' || (currentRole === 'admin' && isCurrentAdminSuper)) {
           navigateTo('assignment-portal');
         } else {
-          showMessageModal('Access Restricted', 'Assignment Portal is strictly for registered Students and the Super Admin.', '🔒');
+          showMessageModal('Access Restricted', 'Assignment Portal is strictly for registered Students and the Super Admin.', 'lock');
         }
         return;
       }
@@ -1859,7 +2117,7 @@
 
       if (uploadErr) {
         btn.disabled = false;
-        btn.innerText = 'Upload & Submit Assignment';
+        btn.innerHTML = `${icon('upload')} Upload &amp; Submit Assignment`;
         msgEl.style.color = '#dc2626';
         msgEl.innerText = `File upload failed: ${uploadErr.message}`;
         return;
@@ -1878,7 +2136,7 @@
       });
 
       btn.disabled = false;
-      btn.innerText = 'Upload & Submit Assignment';
+      btn.innerHTML = `${icon('upload')} Upload &amp; Submit Assignment`;
 
       if (rpcErr || !res || !res.success) {
         msgEl.style.color = '#dc2626';
@@ -1888,7 +2146,7 @@
 
       e.target.reset();
       msgEl.style.color = '#16a34a';
-      msgEl.innerText = '✅ Assignment uploaded and submitted successfully!';
+      msgEl.innerHTML = `${icon('check-circle')} Assignment uploaded and submitted successfully!`;
       loadAssignmentPortal();
     }
 
@@ -1908,8 +2166,8 @@
               <div>
                 <strong style="font-size:16px; color:#111827;">${esc(sub.title)}</strong>
                 <div style="margin-top:6px;">
-                  <a href="${esc(sub.file_url)}" target="_blank" rel="noopener" style="color:#2563eb; font-size:14px; text-decoration:underline;">
-                    📎 View / Download (${esc(sub.file_name)})
+                  <a href="${esc(sub.file_url)}" target="_blank" rel="noopener" style="color:#2563eb; font-size:14px; text-decoration:underline; display:inline-flex; align-items:center; gap:5px;">
+                    ${icon('paperclip')} View / Download (${esc(sub.file_name)})
                   </a>
                 </div>
               </div>
@@ -1918,8 +2176,8 @@
               </span>
             </div>
 
-            <p style="margin:12px 0 0; font-size:14px; font-weight:600; color:${isGraded ? '#15803d' : '#b45309'};">
-              Status: ${isGraded ? '✅ Graded' : '⏳ In Review'}
+            <p style="margin:12px 0 0; font-size:14px; font-weight:600; color:${isGraded ? '#15803d' : '#b45309'}; display:flex; align-items:center; gap:6px;">
+              Status: ${isGraded ? `${icon('check-circle')} Graded` : `${icon('clock')} In Review`}
             </p>
 
             ${isGraded ? `
@@ -1961,8 +2219,8 @@
                 </p>
               </div>
               <a href="${esc(sub.file_url)}" target="_blank" rel="noopener"
-                 style="padding:8px 14px; background:#dbeafe; color:#1d4ed8; border-radius:6px; font-weight:600; font-size:13px; text-decoration:none;">
-                📎 Open File (${esc(sub.file_name)})
+                 style="padding:8px 14px; background:#dbeafe; color:#1d4ed8; border-radius:6px; font-weight:600; font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                ${icon('paperclip')} Open File (${esc(sub.file_name)})
               </a>
             </div>
 
@@ -1976,7 +2234,7 @@
                 <input type="text" name="grade" required placeholder="e.g. 85/100"
                        value="${isGraded ? esc(sub.grade) : ''}" style="margin-bottom:8px;" />
                 <button type="submit" class="btn btn-success btn-sm" style="width:100%;">
-                  Save Grade
+                  ${icon('save')} Save Grade
                 </button>
               </div>
             </form>
@@ -1995,7 +2253,7 @@
       showConfirmModal({
         title: 'Save Grade',
         message: `Save grade "${grade}" for this submission?`,
-        icon: '🎓',
+        iconName: 'graduation-cap',
         yesBtnClass: 'btn-success',
         onYes: async () => {
           btn.disabled = true;
@@ -2009,14 +2267,14 @@
           });
 
           btn.disabled = false;
-          btn.innerText = 'Save Grade';
+          btn.innerHTML = `${icon('save')} Save Grade`;
 
           if (error || !res || !res.success) {
-            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to save grade.', '⚠️');
+            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to save grade.', 'alert-triangle');
             return;
           }
 
-          showMessageModal('Saved', 'Grade and feedback saved!', '✅');
+          showMessageModal('Saved', 'Grade and feedback saved!', 'check-circle');
           loadAssignmentPortal();
         }
       });
@@ -2106,9 +2364,9 @@
       if (docs.length === 0) return;
 
       const titleEl = document.getElementById('view-docs-title');
-      titleEl.innerText = isCorrected
-        ? `✅ Corrected Documents (${docs.length})`
-        : `📄 Uploaded Documents (${docs.length})`;
+      titleEl.innerHTML = isCorrected
+        ? `${icon('check-circle')} Corrected Documents (${docs.length})`
+        : `${icon('file-text')} Uploaded Documents (${docs.length})`;
       titleEl.style.color = isCorrected ? '#188038' : '#0a192f';
 
       const metaParts = [
@@ -2122,9 +2380,9 @@
 
       document.getElementById('view-docs-list').innerHTML = docs.map((d, idx) => `
         <div class="modal-doc-row">
-          <span class="modal-doc-name">${isCorrected ? '✅' : '📄'} ${idx + 1}. ${esc(d.name)}</span>
+          <span class="modal-doc-name">${icon(isCorrected ? 'check-circle' : 'file-text')} ${idx + 1}. ${esc(d.name)}</span>
           <a class="modal-doc-open-btn ${isCorrected ? 'corrected' : ''}" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">
-            Open / Download ↗
+            Open / Download ${icon('external-link')}
           </a>
         </div>
       `).join('');
@@ -2188,7 +2446,7 @@
         document.getElementById('book-email').value = loggedInEmail;
         if (loggedInName) document.getElementById('book-name').value = loggedInName;
         servicesSubtitle.innerText = 'Select any service below to book';
-        servicesActionBtn.innerText = '+ Book a Service';
+        servicesActionBtn.innerHTML = `${icon('plus')} Book a Service`;
         servicesActionBtn.onclick = () => navigateTo('book');
       } else if (currentRole === 'admin') {
         menuAdmin.classList.remove('hidden');
@@ -2202,7 +2460,7 @@
         menuGuest.classList.remove('hidden');
         subtitle.innerText = 'Online Service & Booking';
         servicesSubtitle.innerText = 'Browse available services (Login required to book)';
-        servicesActionBtn.innerText = 'Login / Register to Book';
+        servicesActionBtn.innerHTML = `${icon('log-in')} Login / Register to Book`;
         servicesActionBtn.onclick = () => openAuthView('login', false);
       }
 
@@ -2346,7 +2604,7 @@
 
       if (isStudentAuthMode) {
         if (banner) banner.classList.remove('hidden');
-        if (modeSwitchBtn) modeSwitchBtn.innerText = '🛠️ Service Login';
+        if (modeSwitchBtn) modeSwitchBtn.innerHTML = `${icon('briefcase')}<span>Service Login</span>`;
         if (loginTabBtn) loginTabBtn.innerText = 'Student Login';
         if (regTabBtn) regTabBtn.innerText = 'Student Register';
         if (loginBtn) loginBtn.innerText = 'Login to Assignment Portal';
@@ -2354,7 +2612,7 @@
         setActiveNavButton('nav-guest-assignments-btn');
       } else {
         if (banner) banner.classList.add('hidden');
-        if (modeSwitchBtn) modeSwitchBtn.innerText = '📚 Student Portal';
+        if (modeSwitchBtn) modeSwitchBtn.innerHTML = `${icon('graduation-cap')}<span>Student Portal</span>`;
         if (loginTabBtn) loginTabBtn.innerText = 'Login';
         if (regTabBtn) regTabBtn.innerText = 'Register';
         if (loginBtn) loginBtn.innerText = 'Login';
@@ -2414,7 +2672,7 @@
       showConfirmModal({
         title: 'Change Password',
         message: 'Are you sure you want to save your new password?',
-        icon: '🔑',
+        iconName: 'key',
         yesBtnClass: 'btn-success',
         onYes: () => executeChangeAccountPassword(currentPass, newPass)
       });
@@ -2445,11 +2703,11 @@
 
       const { data: res, error } = response;
       btn.disabled = false;
-      btn.innerText = 'Save New Password';
+      btn.innerHTML = `${icon('save')} Save New Password`;
 
       if (!error && res && res.success) {
         document.getElementById('change-password-form').reset();
-        showMessageModal('Password Changed', res.message, '✅');
+        showMessageModal('Password Changed', res.message, 'check-circle');
       } else {
         msgEl.style.color = '#d93025';
         msgEl.innerText = (res && res.message) || (error && error.message) || 'Failed to change password.';
@@ -2460,7 +2718,7 @@
     function addFilesToBuffer(fileList, targetBuffer, ulId, removeFnName) {
       Array.from(fileList || []).forEach(file => {
         if (file.size > MAX_SINGLE_FILE_BYTES) {
-          showMessageModal('File Too Large', `"${file.name}" exceeds the 10 MB limit.`, '⚠️');
+          showMessageModal('File Too Large', `"${file.name}" exceeds the 10 MB limit.`, 'alert-triangle');
           return;
         }
         targetBuffer.push(file);
@@ -2475,8 +2733,8 @@
         const sizeKb = Math.max(1, Math.round(f.size / 1024));
         return `
           <li class="selected-file-item">
-            <span>📄 <strong>${esc(f.name)}</strong> <small style="color:#666;">(${sizeKb} KB)</small></span>
-            <button type="button" class="remove-file-btn" onclick="${removeFnName}(${idx})">✕ Remove</button>
+            <span>${icon('file-text')} <strong>${esc(f.name)}</strong> <small style="color:#666;">(${sizeKb} KB)</small></span>
+            <button type="button" class="remove-file-btn" onclick="${removeFnName}(${idx})">${icon('x')} Remove</button>
           </li>
         `;
       }).join('');
@@ -2505,15 +2763,15 @@
     function renderDocLinksHtml(docsArray, isCorrected = false) {
       if (!Array.isArray(docsArray) || docsArray.length === 0) return '';
       const cls = isCorrected ? 'doc-link-pill corrected' : 'doc-link-pill';
-      const icon = isCorrected ? '✅' : '📄';
+      const iconName = isCorrected ? 'check-circle' : 'file-text';
       return docsArray.map(d =>
-        `<a class="${cls}" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${icon} ${esc(d.name)}</a>`
+        `<a class="${cls}" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${icon(iconName)} ${esc(d.name)}</a>`
       ).join(' ');
     }
 
     // ========== MODALS ==========
-    function showConfirmModal({ title, message, icon = '❓', yesBtnClass = 'btn', onYes }) {
-      document.getElementById('modal-icon').innerText = icon;
+    function showConfirmModal({ title, message, iconName = 'help-circle', yesBtnClass = 'btn', onYes }) {
+      document.getElementById('modal-icon').innerHTML = icon(iconName);
       document.getElementById('modal-title').innerText = title;
       document.getElementById('modal-message').innerText = message;
       document.getElementById('modal-yes-btn').className = `btn btn-sm ${yesBtnClass}`;
@@ -2532,8 +2790,8 @@
       document.getElementById('confirm-modal').classList.add('hidden');
     }
 
-    function showMessageModal(title, text, icon = 'ℹ️') {
-      document.getElementById('msg-modal-icon').innerText = icon;
+    function showMessageModal(title, text, iconName = 'info') {
+      document.getElementById('msg-modal-icon').innerHTML = icon(iconName);
       document.getElementById('msg-modal-title').innerText = title;
       document.getElementById('msg-modal-text').innerText = text;
       document.getElementById('message-modal').classList.remove('hidden');
@@ -2599,9 +2857,9 @@
       servicesData.forEach((s, index) => {
         let docTag = '';
         if (s.requiresDocs && s.needsCorrection) {
-          docTag = `<div style="margin-bottom:8px;"><span class="badge badge-correction">📝 Doc Upload &amp; Correction</span></div>`;
+          docTag = `<div style="margin-bottom:8px;"><span class="badge badge-correction">${icon('file-check')} Doc Upload &amp; Correction</span></div>`;
         } else if (s.requiresDocs) {
-          docTag = `<div style="margin-bottom:8px;"><span class="badge badge-doc">📄 Document Upload</span></div>`;
+          docTag = `<div style="margin-bottom:8px;"><span class="badge badge-doc">${icon('file-text')} Document Upload</span></div>`;
         }
 
         const cardHtml = `
@@ -2690,9 +2948,13 @@
       }
     }
 
-    function toggleInputVisibility(inputId) {
+    function toggleInputVisibility(inputId, btnEl) {
       const input = document.getElementById(inputId);
-      input.type = input.type === 'password' ? 'text' : 'password';
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      if (btnEl) {
+        btnEl.innerHTML = icon(isPassword ? 'eye-off' : 'eye');
+      }
     }
 
     // ========== REGISTRATION & LOGIN (ISOLATED STUDENT VS BOOKING CUSTOMER) ==========
@@ -2752,7 +3014,7 @@
         showMessageModal(
           isStudentAuthMode ? 'Student Account Ready' : 'Registration Complete',
           res.message,
-          '✅'
+          'check-circle'
         );
       } else {
         msgEl.style.color = '#d93025';
@@ -2916,7 +3178,7 @@
       showConfirmModal({
         title: 'Logout',
         message: 'Are you sure you want to logout?',
-        icon: '❓',
+        iconName: 'log-out',
         yesBtnClass: 'btn-danger',
         onYes: () => resetAppOnLoad()
       });
@@ -2937,7 +3199,7 @@
       if (!selectedService || !name || !email) return;
 
       if (selectedService.requiresDocs && selectedUserFiles.length === 0) {
-        showMessageModal('Document Required', 'Please upload at least one document for this service before confirming.', '📄');
+        showMessageModal('Document Required', 'Please upload at least one document for this service before confirming.', 'file-text');
         return;
       }
 
@@ -2945,7 +3207,7 @@
       showConfirmModal({
         title: 'Save Booking',
         message: `Are you sure you want to save and confirm your booking for "${selectedService.name}"${fileNote}?`,
-        icon: '💾',
+        iconName: 'save',
         yesBtnClass: 'btn-success',
         onYes: () => submitBookingNow(selectedService)
       });
@@ -2981,7 +3243,7 @@
         });
 
         btn.disabled = false;
-        btn.innerText = 'Save & Confirm Booking';
+        btn.innerHTML = `${icon('save')} Save &amp; Confirm Booking`;
 
         if (!error && res && res.success) {
           selectedUserFiles = [];
@@ -2997,7 +3259,7 @@
         }
       } catch (err) {
         btn.disabled = false;
-        btn.innerText = 'Save & Confirm Booking';
+        btn.innerHTML = `${icon('save')} Save &amp; Confirm Booking`;
         msgEl.style.color = '#d93025';
         msgEl.innerText = err.message;
       }
@@ -3015,7 +3277,7 @@
       const { data: res } = await db.rpc('get_user_dashboard_data', { p_user_email: loggedInEmail });
       if (btn) {
         btn.disabled = false;
-        btn.innerText = '↻ Refresh';
+        btn.innerHTML = `${icon('refresh-cw')} Refresh`;
       }
 
       if (res && res.success) {
@@ -3052,7 +3314,7 @@
                 ${o.noticeSentAt ? `<small style="color:#92400e; display:block;">Sent: ${esc(o.noticeSentAt)}</small>` : ''}
               </div>
               <button type="button" class="btn btn-warning btn-xs" onclick="openViewNoticeModal('${esc(o.orderId).replace(/'/g, "\\'")}')">
-                🔔 View Notice
+                ${icon('bell')} View Notice
               </button>
             </div>
           `).join('');
@@ -3079,12 +3341,12 @@
 
         const statusBadgeHtml = `
           <span class="badge ${badgeClass}">${esc(order.status)}</span>
-          ${(order.status === 'Pending' && order.paymentNotice) ? '<br><span class="badge badge-notified">🔔 Action Required</span>' : ''}
+          ${(order.status === 'Pending' && order.paymentNotice) ? `<br><span class="badge badge-notified">${icon('bell')} Action Required</span>` : ''}
         `;
 
         const userDocsCount = Array.isArray(order.userDocs) ? order.userDocs.length : 0;
         const viewUserDocsBtn = userDocsCount > 0
-          ? `<button type="button" class="btn btn-outline btn-xs" onclick="openViewDocsModal('${safeOrderId}', 'user')">📄 View Docs <span class="doc-count-tag">${userDocsCount}</span></button>`
+          ? `<button type="button" class="btn btn-outline btn-xs" onclick="openViewDocsModal('${safeOrderId}', 'user')">${icon('file-text')} View Docs <span class="doc-count-tag">${userDocsCount}</span></button>`
           : '';
         const userCommentHtml = order.userComments
           ? `<div class="comment-bubble user-comment"><strong>My Comment:</strong> ${esc(order.userComments)}</div>`
@@ -3092,11 +3354,11 @@
         const myDocsAndCommentsHtml = (viewUserDocsBtn || userCommentHtml) ? `${viewUserDocsBtn}${userCommentHtml}` : '<span style="color:#888;">—</span>';
 
         const viewNoticeBtn = order.paymentNotice
-          ? `<button type="button" class="btn btn-warning btn-xs" onclick="openViewNoticeModal('${safeOrderId}')">🔔 View Notice</button>`
+          ? `<button type="button" class="btn btn-warning btn-xs" onclick="openViewNoticeModal('${safeOrderId}')">${icon('bell')} View Notice</button>`
           : '';
         const correctedDocsCount = Array.isArray(order.correctedDocs) ? order.correctedDocs.length : 0;
         const viewCorrectedDocsBtn = correctedDocsCount > 0
-          ? `<button type="button" class="btn btn-success btn-xs" onclick="openViewDocsModal('${safeOrderId}', 'corrected')">✅ View Docs <span class="doc-count-tag">${correctedDocsCount}</span></button>`
+          ? `<button type="button" class="btn btn-success btn-xs" onclick="openViewDocsModal('${safeOrderId}', 'corrected')">${icon('check-circle')} View Docs <span class="doc-count-tag">${correctedDocsCount}</span></button>`
           : '';
         const adminActionButtonsRow = (viewNoticeBtn || viewCorrectedDocsBtn)
           ? `<div class="cell-btn-group">${viewNoticeBtn}${viewCorrectedDocsBtn}</div>`
@@ -3197,7 +3459,7 @@
       const { data: res } = await db.rpc('get_admin_dashboard_data', { p_admin_email: loggedInEmail });
       if (btn) {
         btn.disabled = false;
-        btn.innerText = '↻ Refresh';
+        btn.innerHTML = `${icon('refresh-cw')} Refresh`;
       }
 
       if (res && res.success && res.role === 'admin') {
@@ -3207,11 +3469,11 @@
 
     function renderDutyBadgesHtml(dutiesArray, isSuper) {
       if (isSuper) {
-        return `<span class="badge badge-super-admin">👑 All Order Types (No Docs, Docs Only, Docs + Correction)</span>`;
+        return `<span class="badge badge-super-admin">${icon('crown')} All Order Types (No Docs, Docs Only, Docs + Correction)</span>`;
       }
       const list = Array.isArray(dutiesArray) ? dutiesArray : [];
       if (list.length === 0) {
-        return `<span class="badge badge-cancelled">⚠️ No Order Duties Assigned</span>`;
+        return `<span class="badge badge-cancelled">${icon('alert-triangle')} No Order Duties Assigned</span>`;
       }
       return list.map(k => {
         const meta = DUTY_META[k];
@@ -3219,7 +3481,7 @@
         let cls = 'badge-standard';
         if (k === 'upload_only') cls = 'badge-doc';
         if (k === 'correction') cls = 'badge-correction';
-        return `<span class="badge ${cls}" style="margin:2px 4px 2px 0;">${meta.icon} ${esc(meta.fullLabel)}</span>`;
+        return `<span class="badge ${cls}" style="margin:2px 4px 2px 0;">${icon(meta.iconName)} ${esc(meta.fullLabel)}</span>`;
       }).join('');
     }
 
@@ -3231,8 +3493,8 @@
       const headerBadge = document.getElementById('admin-role-badge-header');
       if (headerBadge) {
         headerBadge.innerHTML = isCurrentAdminSuper
-          ? '<span class="badge badge-super-admin">👑 Super Admin</span>'
-          : '<span class="badge badge-admin">Admin</span>';
+          ? `<span class="badge badge-super-admin">${icon('crown')} Super Admin</span>`
+          : `<span class="badge badge-admin">${icon('shield')} Admin</span>`;
       }
 
       const dutiesHeaderEl = document.getElementById('admin-assigned-duties-header');
@@ -3285,12 +3547,12 @@
       const select = document.getElementById('admin-msg-recipient');
       if (!select) return;
       const previousVal = select.value || 'ALL';
-      select.innerHTML = '<option value="ALL">📢 All Admins (Broadcast)</option>';
+      select.innerHTML = '<option value="ALL">All Admins (Broadcast)</option>';
       (admins || []).forEach(a => {
         if (a.email.toLowerCase() === loggedInEmail.toLowerCase()) return;
         const roleTag = a.isSuperAdmin ? ' (Super Admin)' : '';
         const statusTag = a.status === 'Suspended' ? ' [Suspended]' : '';
-        select.innerHTML += `<option value="${esc(a.email)}">👤 ${esc(a.name)}${roleTag}${statusTag} — ${esc(a.email)}</option>`;
+        select.innerHTML += `<option value="${esc(a.email)}">${esc(a.name)}${roleTag}${statusTag} — ${esc(a.email)}</option>`;
       });
       if (Array.from(select.options).some(opt => opt.value === previousVal)) select.value = previousVal;
     }
@@ -3314,15 +3576,15 @@
       });
 
       btn.disabled = false;
-      btn.innerText = '📤 Send Message';
+      btn.innerHTML = `${icon('send')} Send Message`;
 
       if (!error && res && res.success) {
         document.getElementById('admin-msg-subject').value = '';
         document.getElementById('admin-msg-body').value = '';
-        showMessageModal('Message Sent', res.message, '💬');
+        showMessageModal('Message Sent', res.message, 'message-square');
         refreshAdminData(true);
       } else {
-        showMessageModal('Error', (res && res.message) || (error && error.message) || 'Could not send message.', '⚠️');
+        showMessageModal('Error', (res && res.message) || (error && error.message) || 'Could not send message.', 'alert-triangle');
       }
     }
 
@@ -3347,13 +3609,13 @@
         const directionBadge = m.isFromMe
           ? `<span class="badge badge-completed">Sent to ${esc(m.recipientName)}</span>`
           : `<span class="badge badge-admin">From ${esc(m.senderName)}</span>`;
-        const broadcastBadge = m.isBroadcast ? `<span class="badge badge-super-admin">📢 Broadcast</span>` : '';
+        const broadcastBadge = m.isBroadcast ? `<span class="badge badge-super-admin">${icon('megaphone')} Broadcast</span>` : '';
         const newBadge = !m.isRead ? `<span class="badge badge-new">NEW</span>` : '';
         const replyBtnHtml = !m.isFromMe
-          ? `<button type="button" class="btn btn-outline btn-xs" onclick="replyToAdminMessage('${esc(m.senderEmail).replace(/'/g, "\\'")}', '${esc(m.subject).replace(/'/g, "\\'")}')">↩ Reply</button>`
+          ? `<button type="button" class="btn btn-outline btn-xs" onclick="replyToAdminMessage('${esc(m.senderEmail).replace(/'/g, "\\'")}', '${esc(m.subject).replace(/'/g, "\\'")}')">${icon('reply')} Reply</button>`
           : '';
         const deleteMsgBtnHtml = (isCurrentAdminSuper && m.messageId)
-          ? `<button type="button" class="btn btn-danger btn-xs" onclick="confirmDeleteAdminMessage('${esc(m.messageId).replace(/'/g, "\\'")}')">🗑️ Delete</button>`
+          ? `<button type="button" class="btn btn-danger btn-xs" onclick="confirmDeleteAdminMessage('${esc(m.messageId).replace(/'/g, "\\'")}')">${icon('trash-2')} Delete</button>`
           : '';
 
         return `
@@ -3382,7 +3644,7 @@
       showConfirmModal({
         title: 'Delete Chat Message',
         message: 'Are you sure you want to permanently delete this admin chat message?',
-        icon: '🗑️',
+        iconName: 'trash-2',
         yesBtnClass: 'btn-danger',
         onYes: async () => {
           const { data: res, error } = await db.rpc('delete_admin_message', {
@@ -3390,10 +3652,10 @@
             p_admin_email: loggedInEmail
           });
           if (!error && res && res.success) {
-            showMessageModal('Message Deleted', res.message, '🗑️');
+            showMessageModal('Message Deleted', res.message, 'trash-2');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || 'Failed to delete message.', '⚠️');
+            showMessageModal('Error', (res && res.message) || 'Failed to delete message.', 'alert-triangle');
           }
         }
       });
@@ -3444,7 +3706,7 @@
 
         const statusCellHtml = `
           <span class="badge ${badgeClass}">${esc(order.status)}</span>
-          ${(isPending && order.paymentNotice) ? '<br><span class="badge badge-notified">🔔 Notified</span>' : ''}
+          ${(isPending && order.paymentNotice) ? `<br><span class="badge badge-notified">${icon('bell')} Notified</span>` : ''}
         `;
 
         let dutyBadgeClass = 'badge-standard';
@@ -3459,7 +3721,7 @@
 
         const userDocsCount = Array.isArray(order.userDocs) ? order.userDocs.length : 0;
         const viewCustomerDocsBtn = userDocsCount > 0
-          ? `<button type="button" class="btn btn-outline btn-xs" onclick="openViewDocsModal(${order.rowIndex}, 'user')">📄 View Docs <span class="doc-count-tag">${userDocsCount}</span></button>`
+          ? `<button type="button" class="btn btn-outline btn-xs" onclick="openViewDocsModal(${order.rowIndex}, 'user')">${icon('file-text')} View Docs <span class="doc-count-tag">${userDocsCount}</span></button>`
           : '';
         const userCommentHtml = order.userComments
           ? `<div class="comment-bubble user-comment"><strong>Customer Note:</strong> ${esc(order.userComments)}</div>`
@@ -3467,11 +3729,11 @@
         const customerDocsColHtml = (viewCustomerDocsBtn || userCommentHtml) ? `${viewCustomerDocsBtn}${userCommentHtml}` : '<span style="color:#888;">—</span>';
 
         const viewNoticeBtn = order.paymentNotice
-          ? `<button type="button" class="btn btn-warning btn-xs" onclick="openViewNoticeModal(${order.rowIndex})">🔔 View Notice</button>`
+          ? `<button type="button" class="btn btn-warning btn-xs" onclick="openViewNoticeModal(${order.rowIndex})">${icon('bell')} View Notice</button>`
           : '';
         const correctedDocsCount = Array.isArray(order.correctedDocs) ? order.correctedDocs.length : 0;
         const viewCorrectedDocsBtn = correctedDocsCount > 0
-          ? `<button type="button" class="btn btn-success btn-xs" onclick="openViewDocsModal(${order.rowIndex}, 'corrected')">✅ View Docs <span class="doc-count-tag">${correctedDocsCount}</span></button>`
+          ? `<button type="button" class="btn btn-success btn-xs" onclick="openViewDocsModal(${order.rowIndex}, 'corrected')">${icon('check-circle')} View Docs <span class="doc-count-tag">${correctedDocsCount}</span></button>`
           : '';
         const adminNoticeAndDocsBtns = (viewNoticeBtn || viewCorrectedDocsBtn)
           ? `<div class="cell-btn-group">${viewNoticeBtn}${viewCorrectedDocsBtn}</div>`
@@ -3490,33 +3752,33 @@
         let actionButtonsHtml = '—';
         if (isPending) {
           if (canComplete) {
-            const notifyBtnLabel = order.paymentNotice ? '🔔 Re-send Notice' : '🔔 Notify Customer';
+            const notifyBtnLabel = order.paymentNotice ? 'Re-send Notice' : 'Notify Customer';
             const completeBtnLabel = order.needsCorrection
               ? 'Complete & Upload Doc'
               : (order.requiresDocs ? 'Complete & Comment' : 'Complete');
 
             actionButtonsHtml = `
               <div style="display:flex; flex-direction:column; gap:5px;">
-                <button class="btn btn-warning btn-xs" onclick="openNotifyCustomerModal(${order.rowIndex})">${notifyBtnLabel}</button>
-                <button class="btn btn-success btn-xs" onclick="onAdminCompleteClick(${order.rowIndex})">${completeBtnLabel}</button>
-                <button class="btn btn-danger btn-xs" onclick="confirmChangeStatus(${order.rowIndex}, 'Cancelled')">Cancel</button>
+                <button class="btn btn-warning btn-xs" onclick="openNotifyCustomerModal(${order.rowIndex})">${icon('bell')} ${notifyBtnLabel}</button>
+                <button class="btn btn-success btn-xs" onclick="onAdminCompleteClick(${order.rowIndex})">${icon('check')} ${completeBtnLabel}</button>
+                <button class="btn btn-danger btn-xs" onclick="confirmChangeStatus(${order.rowIndex}, 'Cancelled')">${icon('x')} Cancel</button>
               </div>
             `;
           } else {
             actionButtonsHtml = `
               <span class="badge badge-locked" title="Assigned to admins with '${esc(order.dutyLabel)}' duty or Super Admin">
-                🔒 Outside Your Duty
+                ${icon('lock')} Outside Your Duty
               </span>
             `;
           }
         } else if (order.status === 'Completed') {
           const completedBtns = [];
           if (order.requiresDocs && canComplete) {
-            const editBtnLabel = order.needsCorrection ? '+ Add Doc / Comment' : 'Edit Comment';
-            completedBtns.push(`<button class="btn btn-outline btn-xs" onclick="openCompleteOrderModal(${order.rowIndex})">${editBtnLabel}</button>`);
+            const editBtnLabel = order.needsCorrection ? 'Add Doc / Comment' : 'Edit Comment';
+            completedBtns.push(`<button class="btn btn-outline btn-xs" onclick="openCompleteOrderModal(${order.rowIndex})">${icon('edit')} ${editBtnLabel}</button>`);
           }
           if (isCurrentAdminSuper) {
-            completedBtns.push(`<button class="btn btn-danger btn-xs" onclick="confirmDeleteCompletedOrder(${order.rowIndex})">🗑️ Delete</button>`);
+            completedBtns.push(`<button class="btn btn-danger btn-xs" onclick="confirmDeleteCompletedOrder(${order.rowIndex})">${icon('trash-2')} Delete</button>`);
           }
           if (completedBtns.length > 0) {
             actionButtonsHtml = `<div style="display:flex; flex-direction:column; gap:5px;">${completedBtns.join('')}</div>`;
@@ -3548,7 +3810,7 @@
       showConfirmModal({
         title: 'Delete Completed Order',
         message: `Are you sure you want to delete completed order "${order.orderId}" (${order.name})?`,
-        icon: '🗑️',
+        iconName: 'trash-2',
         yesBtnClass: 'btn-danger',
         onYes: async () => {
           const { data: res, error } = await db.rpc('delete_completed_order_silently', {
@@ -3556,10 +3818,10 @@
             p_admin_email: loggedInEmail
           });
           if (!error && res && res.success) {
-            showMessageModal('Order Removed', res.message, '🗑️');
+            showMessageModal('Order Removed', res.message, 'trash-2');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || 'Failed to delete order.', '⚠️');
+            showMessageModal('Error', (res && res.message) || 'Failed to delete order.', 'alert-triangle');
           }
         }
       });
@@ -3575,7 +3837,7 @@
         showMessageModal(
           'Duty Restricted',
           `Your admin role does not include "${order.dutyLabel}" orders. You can view the notice and documents, but cannot send or re-send notices.`,
-          '🔒'
+          'lock'
         );
         return;
       }
@@ -3625,7 +3887,7 @@
       const canHandleOrder = Boolean(isCurrentAdminSuper || activeOrderToNotify.canComplete);
       if (!canHandleOrder) {
         closeNotifyCustomerModal();
-        showMessageModal('Duty Restricted', 'You cannot send or re-send notices outside your assigned duty.', '🔒');
+        showMessageModal('Duty Restricted', 'You cannot send or re-send notices outside your assigned duty.', 'lock');
         return;
       }
 
@@ -3648,11 +3910,11 @@
       });
 
       btn.disabled = false;
-      btn.innerText = '🔔 Send Notification';
+      btn.innerHTML = `${icon('bell')} Send Notification`;
 
       if (!error && res && res.success) {
         closeNotifyCustomerModal();
-        showMessageModal('Notification Sent', res.message, '🔔');
+        showMessageModal('Notification Sent', res.message, 'bell');
         refreshAdminData(true);
       } else {
         errEl.innerText = (res && res.message) || (error && error.message) || 'Failed to send notification.';
@@ -3664,7 +3926,7 @@
       const order = allOrdersData.find(o => o.rowIndex === Number(rowIndex));
       if (!order) return;
       if (!isCurrentAdminSuper && !order.canComplete) {
-        showMessageModal('Duty Restricted', `Your admin role does not include "${order.dutyLabel}" orders.`, '🔒');
+        showMessageModal('Duty Restricted', `Your admin role does not include "${order.dutyLabel}" orders.`, 'lock');
         return;
       }
       if (order.requiresDocs) {
@@ -3695,8 +3957,8 @@
 
       const noticeStatusBox = document.getElementById('complete-modal-notice-status');
       noticeStatusBox.innerHTML = order.paymentNotice
-        ? `<div style="background:#e6f4ea; border:1px solid #b7dfc1; border-radius:6px; padding:8px 10px; font-size:12.5px; color:#137333;">✅ <strong>Customer Notified:</strong> "${esc(order.paymentNotice)}"</div>`
-        : `<div style="background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:8px 10px; font-size:12.5px; color:#92400e; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;"><span>⚠️ No payment notification sent yet.</span><button type="button" class="btn btn-warning btn-xs" onclick="switchCompleteToNotify(${order.rowIndex})">🔔 Notify Customer First</button></div>`;
+        ? `<div style="background:#e6f4ea; border:1px solid #b7dfc1; border-radius:6px; padding:8px 10px; font-size:12.5px; color:#137333;">${icon('check-circle')} <strong>Customer Notified:</strong> "${esc(order.paymentNotice)}"</div>`
+        : `<div style="background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:8px 10px; font-size:12.5px; color:#92400e; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;"><span>${icon('alert-triangle')} No payment notification sent yet.</span><button type="button" class="btn btn-warning btn-xs" onclick="switchCompleteToNotify(${order.rowIndex})">${icon('bell')} Notify Customer First</button></div>`;
 
       const userDocsContainer = document.getElementById('complete-modal-user-docs');
       const hasUserDocs = order.userDocs && order.userDocs.length > 0;
@@ -3785,7 +4047,7 @@
             hadCorrection
               ? 'The service is completed and your corrected document(s) and comments are now visible to the customer.'
               : 'The service is completed and your comments have been saved for the customer.',
-            '✅'
+            'check-circle'
           );
           refreshAdminData(true);
         } else {
@@ -3802,7 +4064,7 @@
       showConfirmModal({
         title: 'Update Order Status',
         message: `Are you sure you want to save this order status as "${newStatus}"?${extraNote}`,
-        icon: '📋',
+        iconName: 'clipboard-list',
         yesBtnClass: newStatus === 'Completed' ? 'btn-success' : 'btn-danger',
         onYes: async () => {
           const { data: res, error } = await db.rpc('update_order_status', {
@@ -3813,7 +4075,7 @@
           if (!error && res && res.success) {
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to update status', '⚠️');
+            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to update status', 'alert-triangle');
           }
         }
       });
@@ -3850,9 +4112,9 @@
         const currentMode = getServiceDocModeValue(s);
         const status = s.approvalStatus || 'Approved';
 
-        let approvalBadgeHtml = `<span class="badge badge-completed">✅ Approved</span>`;
-        if (status === 'Pending') approvalBadgeHtml = `<span class="badge badge-pending">⏳ Pending Approval</span>`;
-        else if (status === 'Rejected') approvalBadgeHtml = `<span class="badge badge-cancelled">❌ Rejected</span>`;
+        let approvalBadgeHtml = `<span class="badge badge-completed">${icon('check-circle')} Approved</span>`;
+        if (status === 'Pending') approvalBadgeHtml = `<span class="badge badge-pending">${icon('clock')} Pending Approval</span>`;
+        else if (status === 'Rejected') approvalBadgeHtml = `<span class="badge badge-cancelled">${icon('x-circle')} Rejected</span>`;
 
         const canEditDocSetting = isCurrentAdminSuper || status !== 'Approved';
         const docSettingHtml = canEditDocSetting
@@ -3868,15 +4130,15 @@
         let actionBtns = [];
         if (isCurrentAdminSuper) {
           if (status === 'Pending') {
-            actionBtns.push(`<button class="btn btn-success btn-xs" onclick="confirmApproveService(${s.rowIndex}, 'Approved')">✓ Approve</button>`);
-            actionBtns.push(`<button class="btn btn-warning btn-xs" onclick="confirmApproveService(${s.rowIndex}, 'Rejected')">✕ Reject</button>`);
+            actionBtns.push(`<button class="btn btn-success btn-xs" onclick="confirmApproveService(${s.rowIndex}, 'Approved')">${icon('check')} Approve</button>`);
+            actionBtns.push(`<button class="btn btn-warning btn-xs" onclick="confirmApproveService(${s.rowIndex}, 'Rejected')">${icon('x')} Reject</button>`);
           } else if (status === 'Rejected') {
-            actionBtns.push(`<button class="btn btn-success btn-xs" onclick="confirmApproveService(${s.rowIndex}, 'Approved')">✓ Approve</button>`);
+            actionBtns.push(`<button class="btn btn-success btn-xs" onclick="confirmApproveService(${s.rowIndex}, 'Approved')">${icon('check')} Approve</button>`);
           }
-          actionBtns.push(`<button class="btn btn-outline btn-xs" onclick="openEditServiceModal(${s.rowIndex})">✏️ Edit</button>`);
+          actionBtns.push(`<button class="btn btn-outline btn-xs" onclick="openEditServiceModal(${s.rowIndex})">${icon('edit')} Edit</button>`);
         }
         if (canDelete) {
-          actionBtns.push(`<button class="btn btn-danger btn-xs" onclick="confirmDeleteService(${s.rowIndex})">Delete</button>`);
+          actionBtns.push(`<button class="btn btn-danger btn-xs" onclick="confirmDeleteService(${s.rowIndex})">${icon('trash-2')} Delete</button>`);
         }
 
         tbody.innerHTML += `
@@ -3927,7 +4189,7 @@
       showConfirmModal({
         title: 'Save Service Changes',
         message: `Are you sure you want to save changes to "${newName}"?`,
-        icon: '💾',
+        iconName: 'save',
         yesBtnClass: 'btn-success',
         onYes: async () => {
           const btn = document.getElementById('save-edit-service-btn');
@@ -3950,10 +4212,10 @@
           closeEditServiceModal();
 
           if (!error && res && res.success) {
-            showMessageModal('Service Updated', res.message, '✅');
+            showMessageModal('Service Updated', res.message, 'check-circle');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to update service.', '⚠️');
+            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to update service.', 'alert-triangle');
           }
         }
       });
@@ -3970,7 +4232,7 @@
         message: isApprove
           ? `Approve "${srvName}" so it appears in the public/customer service list?`
           : `Reject "${srvName}" so it stays hidden from customers?`,
-        icon: isApprove ? '✅' : '⚠️',
+        iconName: isApprove ? 'check-circle' : 'alert-triangle',
         yesBtnClass: isApprove ? 'btn-success' : 'btn-warning',
         onYes: async () => {
           const { data: res, error } = await db.rpc('approve_service', {
@@ -3979,10 +4241,10 @@
             p_admin_email: loggedInEmail
           });
           if (!error && res && res.success) {
-            showMessageModal(isApprove ? 'Service Approved' : 'Service Rejected', res.message, isApprove ? '✅' : 'ℹ️');
+            showMessageModal(isApprove ? 'Service Approved' : 'Service Rejected', res.message, isApprove ? 'check-circle' : 'info');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || 'Action failed.', '⚠️');
+            showMessageModal('Error', (res && res.message) || 'Action failed.', 'alert-triangle');
           }
         }
       });
@@ -3997,7 +4259,7 @@
         p_admin_email: loggedInEmail
       });
       if (error || !res || !res.success) {
-        showMessageModal('Error', (res && res.message) || 'Failed to update service setting.', '⚠️');
+        showMessageModal('Error', (res && res.message) || 'Failed to update service setting.', 'alert-triangle');
       }
       refreshAdminData(true);
     }
@@ -4012,7 +4274,7 @@
       showConfirmModal({
         title: 'Save Service',
         message: `Are you sure you want to save "${serviceName}"?${approvalNote}`,
-        icon: '💾',
+        iconName: 'save',
         yesBtnClass: 'btn-success',
         onYes: async () => {
           const btn = document.getElementById('add-srv-btn');
@@ -4031,14 +4293,14 @@
           });
 
           btn.disabled = false;
-          btn.innerText = '+ Save Service';
+          btn.innerHTML = `${icon('plus')} Save Service`;
 
           if (!error && res && res.success) {
             e.target.reset();
-            showMessageModal(res.pendingApproval ? 'Submitted for Approval' : 'Service Added', res.message, res.pendingApproval ? '⏳' : '✅');
+            showMessageModal(res.pendingApproval ? 'Submitted for Approval' : 'Service Added', res.message, res.pendingApproval ? 'clock' : 'check-circle');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to save service', '⚠️');
+            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to save service', 'alert-triangle');
           }
         }
       });
@@ -4051,7 +4313,7 @@
       showConfirmModal({
         title: 'Delete Service',
         message: `Are you sure you want to delete "${serviceName}"?`,
-        icon: '🗑️',
+        iconName: 'trash-2',
         yesBtnClass: 'btn-danger',
         onYes: async () => {
           const { data: res, error } = await db.rpc('delete_service', {
@@ -4059,7 +4321,7 @@
             p_admin_email: loggedInEmail
           });
           if (!error && res && res.success) refreshAdminData(true);
-          else showMessageModal('Error', (res && res.message) || 'Failed to delete service', '⚠️');
+          else showMessageModal('Error', (res && res.message) || 'Failed to delete service', 'alert-triangle');
         }
       });
     }
@@ -4107,8 +4369,8 @@
             <td style="white-space:nowrap;">
               <div style="display:flex; flex-wrap:wrap; gap:5px;">
                 ${toggleBtn}
-                <button class="btn btn-outline btn-xs" onclick="openResetUserPassModal(${originalIdx})">Reset Password</button>
-                <button class="btn btn-danger btn-xs" onclick="confirmDeleteUser(${originalIdx})">Delete</button>
+                <button class="btn btn-outline btn-xs" onclick="openResetUserPassModal(${originalIdx})">${icon('key')} Reset Password</button>
+                <button class="btn btn-danger btn-xs" onclick="confirmDeleteUser(${originalIdx})">${icon('trash-2')} Delete</button>
               </div>
             </td>
           </tr>
@@ -4125,7 +4387,7 @@
       showConfirmModal({
         title: 'Create User Account',
         message: `Are you sure you want to register user "${name}" (${email})?`,
-        icon: '👤',
+        iconName: 'user-plus',
         yesBtnClass: 'btn-success',
         onYes: async () => {
           const btn = document.getElementById('admin-add-user-btn');
@@ -4140,13 +4402,13 @@
           });
 
           btn.disabled = false;
-          btn.innerText = '+ Create User';
+          btn.innerHTML = `${icon('user-plus')} Create User`;
           if (!error && res && res.success) {
             e.target.reset();
-            showMessageModal('User Created', res.message, '✅');
+            showMessageModal('User Created', res.message, 'check-circle');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || 'Failed to create user.', '⚠️');
+            showMessageModal('Error', (res && res.message) || 'Failed to create user.', 'alert-triangle');
           }
         }
       });
@@ -4160,7 +4422,7 @@
       showConfirmModal({
         title: isSuspending ? 'Suspend User' : 'Activate User',
         message: isSuspending ? `Suspend "${user.email}"?` : `Re-activate "${user.email}"?`,
-        icon: isSuspending ? '⚠️' : '✅',
+        iconName: isSuspending ? 'alert-triangle' : 'check-circle',
         yesBtnClass: isSuspending ? 'btn-warning' : 'btn-success',
         onYes: async () => {
           const { data: res, error } = await db.rpc('toggle_user_status', {
@@ -4169,10 +4431,10 @@
             p_admin_email: loggedInEmail
           });
           if (!error && res && res.success) {
-            showMessageModal('User Status Updated', res.message, '✅');
+            showMessageModal('User Status Updated', res.message, 'check-circle');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || 'Failed to update user status.', '⚠️');
+            showMessageModal('Error', (res && res.message) || 'Failed to update user status.', 'alert-triangle');
           }
         }
       });
@@ -4210,8 +4472,8 @@
       btn.innerText = 'Update Password';
       closeResetUserPassModal();
 
-      if (!error && res && res.success) showMessageModal('Password Updated', res.message, '✅');
-      else showMessageModal('Error', (res && res.message) || 'Failed to reset password.', '⚠️');
+      if (!error && res && res.success) showMessageModal('Password Updated', res.message, 'check-circle');
+      else showMessageModal('Error', (res && res.message) || 'Failed to reset password.', 'alert-triangle');
     }
 
     function confirmDeleteUser(idx) {
@@ -4220,7 +4482,7 @@
       showConfirmModal({
         title: 'Delete User',
         message: `Are you sure you want to permanently delete user "${user.email}"?`,
-        icon: '🗑️',
+        iconName: 'trash-2',
         yesBtnClass: 'btn-danger',
         onYes: async () => {
           const { data: res, error } = await db.rpc('delete_user_account', {
@@ -4228,10 +4490,10 @@
             p_admin_email: loggedInEmail
           });
           if (!error && res && res.success) {
-            showMessageModal('User Deleted', res.message, '🗑️');
+            showMessageModal('User Deleted', res.message, 'trash-2');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || 'Failed to delete user.', '⚠️');
+            showMessageModal('Error', (res && res.message) || 'Failed to delete user.', 'alert-triangle');
           }
         }
       });
@@ -4256,7 +4518,7 @@
       tbody.innerHTML = '';
       if (noteEl) {
         noteEl.innerText = isCurrentAdminSuper
-          ? 'Click any duty pill (+ / ✓) to increase or decrease an admin’s order completion duties.'
+          ? 'Click any duty pill (+ / check) to increase or decrease an admin’s order completion duties.'
           : 'View-only directory. Only the Super Admin can manage admin accounts and order duties.';
       }
 
@@ -4271,20 +4533,20 @@
         const allowed = Array.isArray(a.allowedDuties) ? a.allowedDuties : [];
 
         const roleBadgeHtml = a.isSuperAdmin
-          ? `<span class="badge badge-super-admin">👑 Super Admin</span>`
-          : `<span class="badge badge-admin">Admin</span>`;
+          ? `<span class="badge badge-super-admin">${icon('crown')} Super Admin</span>`
+          : `<span class="badge badge-admin">${icon('shield')} Admin</span>`;
 
         let dutiesCellHtml = '';
         if (a.isSuperAdmin) {
-          dutiesCellHtml = `<span class="badge badge-super-admin">👑 All Orders (Full Authority)</span>`;
+          dutiesCellHtml = `<span class="badge badge-super-admin">${icon('crown')} All Orders (Full Authority)</span>`;
         } else if (isCurrentAdminSuper) {
           const levelLabel = `<span class="duty-level-tag">${allowed.length} of 3 Duties Active (Click to Increase / Decrease):</span>`;
           const pillsHtml = ALL_DUTY_KEYS.map(key => {
             const meta = DUTY_META[key];
             const isActive = allowed.includes(key);
             const pillClass = isActive ? 'duty-toggle-pill active-duty' : 'duty-toggle-pill inactive-duty';
-            const prefix = isActive ? '✓' : '+';
-            return `<button type="button" class="${pillClass}" onclick="confirmToggleAdminDuty(${idx}, '${key}')">${prefix} ${esc(meta.shortLabel)}</button>`;
+            const prefixIcon = icon(isActive ? 'check' : 'plus');
+            return `<button type="button" class="${pillClass}" onclick="confirmToggleAdminDuty(${idx}, '${key}')">${prefixIcon} ${esc(meta.shortLabel)}</button>`;
           }).join('');
           dutiesCellHtml = `${levelLabel}<div class="duty-pills-wrap">${pillsHtml}</div>`;
         } else {
@@ -4299,7 +4561,7 @@
         if (isSelf) {
           actionHtml = `<span class="badge badge-admin">Current Account</span>`;
         } else if (a.isSuperAdmin) {
-          actionHtml = `<span style="color:#5f6368; font-size:12.5px; font-weight:600;">🔒 Protected</span>`;
+          actionHtml = `<span style="color:#5f6368; font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; gap:4px;">${icon('lock')} Protected</span>`;
         } else if (isCurrentAdminSuper) {
           const toggleStatusBtn = isSuspended
             ? `<button class="btn btn-success btn-xs" onclick="confirmToggleAdminStatus(${idx}, 'Active')">Activate</button>`
@@ -4308,9 +4570,9 @@
           actionHtml = `
             <div style="display:flex; flex-wrap:wrap; gap:5px;">
               ${toggleStatusBtn}
-              <button class="btn btn-outline btn-xs" onclick="openEditAdminModal(${idx})">Edit</button>
-              <button class="btn btn-outline btn-xs" onclick="openResetAdminPassModal(${idx})">Reset Password</button>
-              <button class="btn btn-danger btn-xs" onclick="confirmDeleteAdmin(${idx})">Delete</button>
+              <button class="btn btn-outline btn-xs" onclick="openEditAdminModal(${idx})">${icon('edit')} Edit</button>
+              <button class="btn btn-outline btn-xs" onclick="openResetAdminPassModal(${idx})">${icon('key')} Reset Password</button>
+              <button class="btn btn-danger btn-xs" onclick="confirmDeleteAdmin(${idx})">${icon('trash-2')} Delete</button>
             </div>
           `;
         } else {
@@ -4344,7 +4606,7 @@
         message: hasDuty
           ? `Remove "${meta.fullLabel}" duty from admin "${admin.name}"?`
           : `Add "${meta.fullLabel}" duty to admin "${admin.name}"?`,
-        icon: hasDuty ? '➖' : '➕',
+        iconName: hasDuty ? 'minus' : 'plus',
         yesBtnClass: hasDuty ? 'btn-warning' : 'btn-success',
         onYes: async () => {
           const { data: res, error } = await db.rpc('update_admin_duties', {
@@ -4353,10 +4615,10 @@
             p_admin_email: loggedInEmail
           });
           if (!error && res && res.success) {
-            showMessageModal('Admin Duties Updated', res.message, '✅');
+            showMessageModal('Admin Duties Updated', res.message, 'check-circle');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || 'Failed to update admin duties.', '⚠️');
+            showMessageModal('Error', (res && res.message) || 'Failed to update admin duties.', 'alert-triangle');
           }
         }
       });
@@ -4371,7 +4633,7 @@
       showConfirmModal({
         title: isSuspending ? 'Suspend Admin' : 'Activate Admin',
         message: isSuspending ? `Suspend admin "${admin.name}"?` : `Re-activate admin "${admin.name}"?`,
-        icon: isSuspending ? '⚠️' : '✅',
+        iconName: isSuspending ? 'alert-triangle' : 'check-circle',
         yesBtnClass: isSuspending ? 'btn-warning' : 'btn-success',
         onYes: async () => {
           const { data: res, error } = await db.rpc('toggle_admin_status', {
@@ -4380,10 +4642,10 @@
             p_admin_email: loggedInEmail
           });
           if (!error && res && res.success) {
-            showMessageModal('Admin Status Updated', res.message, '✅');
+            showMessageModal('Admin Status Updated', res.message, 'check-circle');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || 'Failed to update admin status.', '⚠️');
+            showMessageModal('Error', (res && res.message) || 'Failed to update admin status.', 'alert-triangle');
           }
         }
       });
@@ -4430,10 +4692,10 @@
       closeEditAdminModal();
 
       if (!error && res && res.success) {
-        showMessageModal('Admin Updated', res.message, '✅');
+        showMessageModal('Admin Updated', res.message, 'check-circle');
         refreshAdminData(true);
       } else {
-        showMessageModal('Error', (res && res.message) || 'Failed to update admin details.', '⚠️');
+        showMessageModal('Error', (res && res.message) || 'Failed to update admin details.', 'alert-triangle');
       }
     }
 
@@ -4469,8 +4731,8 @@
       btn.innerText = 'Update Password';
       closeResetAdminPassModal();
 
-      if (!error && res && res.success) showMessageModal('Password Updated', res.message, '✅');
-      else showMessageModal('Error', (res && res.message) || 'Failed to reset admin password.', '⚠️');
+      if (!error && res && res.success) showMessageModal('Password Updated', res.message, 'check-circle');
+      else showMessageModal('Error', (res && res.message) || 'Failed to reset admin password.', 'alert-triangle');
     }
 
     function confirmAddAdmin(e) {
@@ -4479,7 +4741,7 @@
       const adminName = document.getElementById('new-admin-name').value.trim();
       const selectedDuties = getCheckedDuties('new-admin-duty');
       if (selectedDuties.length === 0) {
-        showMessageModal('Select Order Duty', 'Please check at least one order duty for the new admin.', '⚠️');
+        showMessageModal('Select Order Duty', 'Please check at least one order duty for the new admin.', 'alert-triangle');
         return;
       }
 
@@ -4487,7 +4749,7 @@
       showConfirmModal({
         title: 'Register New Admin',
         message: `Register "${adminName}" with order duties: ${dutyNames}?`,
-        icon: '💾',
+        iconName: 'user-plus',
         yesBtnClass: 'btn-success',
         onYes: async () => {
           const btn = document.getElementById('add-admin-btn');
@@ -4503,13 +4765,13 @@
           });
 
           btn.disabled = false;
-          btn.innerText = '+ Register Admin';
+          btn.innerHTML = `${icon('user-plus')} Register Admin`;
           if (!error && res && res.success) {
             e.target.reset();
-            showMessageModal('Admin Registered', res.message, '✅');
+            showMessageModal('Admin Registered', res.message, 'check-circle');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || 'Failed to register admin.', '⚠️');
+            showMessageModal('Error', (res && res.message) || 'Failed to register admin.', 'alert-triangle');
           }
         }
       });
@@ -4523,7 +4785,7 @@
       showConfirmModal({
         title: 'Delete Admin',
         message: `Are you sure you want to delete admin "${admin.name}" (${admin.email})?`,
-        icon: '🗑️',
+        iconName: 'trash-2',
         yesBtnClass: 'btn-danger',
         onYes: async () => {
           const { data: res, error } = await db.rpc('delete_admin', {
@@ -4531,7 +4793,7 @@
             p_admin_email: loggedInEmail
           });
           if (!error && res && res.success) refreshAdminData(true);
-          else showMessageModal('Error', (res && res.message) || 'Failed to delete admin.', '⚠️');
+          else showMessageModal('Error', (res && res.message) || 'Failed to delete admin.', 'alert-triangle');
         }
       });
     }
