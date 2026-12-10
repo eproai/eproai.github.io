@@ -329,6 +329,29 @@
       margin-bottom: 10px;
     }
 
+    .service-admin-contact {
+      margin-top: 10px;
+      padding: 7px 10px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .service-admin-contact a {
+      color: var(--accent-blue);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .service-admin-contact a:hover {
+      text-decoration: underline;
+    }
+
     /* ========== KPI STATS ========== */
     .kpi-grid {
       display: grid;
@@ -889,6 +912,9 @@
           <span class="nav-label-wrap"><i data-icon="clipboard-list"></i><span>My Bookings</span></span>
           <span id="sidebar-user-notif-badge" class="nav-pill-count hidden">0</span>
         </button>
+        <button type="button" id="nav-user-admins-btn" class="left-nav-btn" onclick="navigateTo('user-admins')">
+          <span class="nav-label-wrap"><i data-icon="shield"></i><span>Admins</span></span>
+        </button>
         <button type="button" id="nav-user-changepass-btn" class="left-nav-btn" onclick="navigateTo('change-password')">
           <span class="nav-label-wrap"><i data-icon="key"></i><span>Change Password</span></span>
         </button>
@@ -922,6 +948,11 @@
             <span class="nav-label-wrap"><i data-icon="users"></i><span>Manage Users</span></span>
           </button>
         </div>
+        <div id="nav-item-manage-students" class="hidden">
+          <button type="button" id="nav-admin-students-btn" class="left-nav-btn" onclick="navigateTo('admin-students')">
+            <span class="nav-label-wrap"><i data-icon="graduation-cap"></i><span>Manage Students</span></span>
+          </button>
+        </div>
         <div id="nav-item-admin-assignments" class="hidden">
           <button type="button" id="nav-admin-assignments-btn" class="left-nav-btn" onclick="navigateTo('assignment-portal')">
             <span class="nav-label-wrap"><i data-icon="book-open"></i><span>Assignment Portal</span></span>
@@ -946,7 +977,6 @@
 
   <!-- MAIN CONTENT -->
   <main class="main-content">
-
     <!-- ================= HOME VIEW ================= -->
     <section id="view-home">
       <div class="hero-box">
@@ -1009,6 +1039,7 @@
         <form id="booking-form" onsubmit="confirmBookingSubmit(event)">
           <label>Select Service <span class="req-star">*</span></label>
           <select id="book-service" onchange="onDropdownServiceChange()" required></select>
+          <div id="book-service-admin-contact" class="hidden" style="margin:-8px 0 14px;"></div>
 
           <div class="form-grid-2">
             <div>
@@ -1238,6 +1269,36 @@
       </div>
     </section>
 
+    <!-- ================= USER VIEW: ADMINS DIRECTORY ================= -->
+    <section id="user-admins-view" class="hidden">
+      <div class="page-header">
+        <div>
+          <h2><i data-icon="shield"></i> Administrators Directory</h2>
+          <small style="color:#5f6368;">Contact details and service responsibilities of portal administrators</small>
+        </div>
+        <button type="button" id="user-admins-refresh-btn" class="btn btn-outline btn-sm" onclick="loadUserAdmins(false)">
+          <i data-icon="refresh-cw"></i> Refresh
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Phone Contact</th>
+                <th>Email</th>
+                <th>Assigned Duties</th>
+              </tr>
+            </thead>
+            <tbody id="user-admins-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= ADMIN DASHBOARD VIEW ================= -->
     <section id="admin-view" class="hidden">
       <div class="page-header">
@@ -1376,13 +1437,18 @@
                 <input type="text" id="new-srv-desc" placeholder="Short description of the service" />
               </div>
               <div>
-                <label>Document Requirement <span class="req-star">*</span></label>
-                <select id="new-srv-doc-mode">
-                  <option value="none">No Documents (Standard Service)</option>
-                  <option value="upload_only">User Uploads Docs (No Correction Needed)</option>
-                  <option value="correction">User Uploads Docs + Needs Correction</option>
-                </select>
+                <label>Admin Contact Phone (Displayed to Customers)</label>
+                <input type="tel" id="new-srv-phone" placeholder="e.g. +255 7XX XXX XXX (optional if set on profile)" />
               </div>
+            </div>
+
+            <div>
+              <label>Document Requirement <span class="req-star">*</span></label>
+              <select id="new-srv-doc-mode">
+                <option value="none">No Documents (Standard Service)</option>
+                <option value="upload_only">User Uploads Docs (No Correction Needed)</option>
+                <option value="correction">User Uploads Docs + Needs Correction</option>
+              </select>
             </div>
 
             <button type="submit" id="add-srv-btn" class="btn btn-sm">
@@ -1402,7 +1468,7 @@
                   <th>Price</th>
                   <th>Document Mode</th>
                   <th>Approval Status</th>
-                  <th>Added By</th>
+                  <th>Added By &amp; Contact</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -1484,7 +1550,51 @@
         </div>
       </div>
 
-      <!-- TAB 5: MANAGE ADMINS -->
+      <!-- TAB 5: MANAGE STUDENTS (SUPER ADMIN ONLY) -->
+      <div id="dash-tab-students" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Registered Students</div>
+            <div id="students-stat-total" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Students</div>
+            <div id="students-stat-active" class="kpi-value" style="color:#188038;">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Suspended Students</div>
+            <div id="students-stat-suspended" class="kpi-value" style="color:#d93025;">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="form-grid-2" style="margin-bottom:12px;">
+            <input type="text" id="student-search-input" placeholder="Search students by name or email..." oninput="renderStudentsTable()" style="margin-bottom:0;" />
+            <select id="student-status-filter" onchange="renderStudentsTable()" style="margin-bottom:0;">
+              <option value="ALL">All Statuses</option>
+              <option value="Active">Active Only</option>
+              <option value="Suspended">Suspended Only</option>
+            </select>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Full Name</th>
+                  <th>Email</th>
+                  <th>Joined</th>
+                  <th>Submissions</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-students-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: MANAGE ADMINS -->
       <div id="dash-tab-admins" class="hidden">
         <div id="regular-admin-notice-card" class="user-alert-banner hidden">
           <i data-icon="lock"></i> Only the <strong>Super Admin</strong> can add, edit, suspend, delete, or change duty assignments for administrators.
@@ -1501,6 +1611,10 @@
               <div>
                 <label>Admin Email <span class="req-star">*</span></label>
                 <input type="email" id="new-admin-email" required />
+              </div>
+              <div>
+                <label>Phone Number</label>
+                <input type="tel" id="new-admin-phone" placeholder="e.g. +255 7XX XXX XXX" />
               </div>
               <div>
                 <label>Initial Password <span class="req-star">*</span></label>
@@ -1541,6 +1655,7 @@
                 <tr>
                   <th>Name</th>
                   <th>Email</th>
+                  <th>Phone</th>
                   <th>Role</th>
                   <th>Order Duties</th>
                   <th>Status</th>
@@ -1594,13 +1709,13 @@
         <div class="page-header" style="border-bottom:1px solid #e5e7eb; padding-bottom:12px;">
           <div>
             <h2><i data-icon="graduation-cap"></i> Teacher Grading Desk (Super Admin)</h2>
-            <p style="margin:4px 0 0; color:#6b7280; font-size:14px;">Review student uploads, assign grades, and post feedback</p>
+            <p style="margin:4px 0 0; color:#6b7280; font-size:14px;">Review student uploads, assign grades, post feedback, and delete completed assignments</p>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <select id="teacher-assign-filter" onchange="renderTeacherSubmissions()" style="margin-bottom:0; width:auto;">
               <option value="all">All Submissions</option>
               <option value="Pending">Pending Review</option>
-              <option value="Graded">Graded</option>
+              <option value="Graded">Graded (Completed)</option>
             </select>
             <button type="button" onclick="loadAssignmentPortal()" class="btn btn-outline btn-sm">
               <i data-icon="refresh-cw"></i> Refresh
@@ -1751,6 +1866,27 @@
     </div>
   </div>
 
+  <!-- ================= RESET STUDENT PASSWORD MODAL ================= -->
+  <div id="reset-student-pass-modal" class="modal-backdrop hidden" onclick="closeResetStudentPassModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 class="modal-title"><i data-icon="key"></i> Reset Student Password</h3>
+      <p id="reset-student-pass-summary" class="modal-message"></p>
+      <form onsubmit="submitAdminResetStudentPassword(event)">
+        <label>New Password <span class="req-star">*</span></label>
+        <div class="password-wrapper">
+          <input type="password" id="admin-new-student-pass-input" minlength="4" required />
+          <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('admin-new-student-pass-input', this)" aria-label="Toggle Password Visibility">
+            <i data-icon="eye"></i>
+          </button>
+        </div>
+        <div class="modal-buttons">
+          <button type="submit" id="admin-reset-student-pass-btn" class="btn btn-sm">Update Password</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeResetStudentPassModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ================= RESET ADMIN PASSWORD MODAL ================= -->
   <div id="reset-admin-pass-modal" class="modal-backdrop hidden" onclick="closeResetAdminPassModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
@@ -1783,6 +1919,9 @@
 
         <label>Admin Email <span class="req-star">*</span></label>
         <input type="email" id="edit-admin-email-input" required />
+
+        <label>Phone Number</label>
+        <input type="tel" id="edit-admin-phone-input" placeholder="e.g. +255 7XX XXX XXX" />
 
         <label>Assigned Order Duties</label>
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
@@ -1819,6 +1958,9 @@
         <label>Description</label>
         <input type="text" id="edit-srv-desc-input" />
 
+        <label>Admin Contact Phone</label>
+        <input type="tel" id="edit-srv-phone-input" placeholder="e.g. +255 7XX XXX XXX" />
+
         <label>Price (TZS) <span class="req-star">*</span></label>
         <input type="number" id="edit-srv-price-input" min="0" required />
 
@@ -1836,7 +1978,6 @@
       </form>
     </div>
   </div>
-
   <script>
     // ====== CRISP VECTOR SVG ICON REGISTRY ======
     const ICONS = {
@@ -1904,7 +2045,7 @@
       });
     }
 
-    // ====== REPLACE WITH YOUR SUPABASE PROJECT CREDENTIALS ======
+    // ====== SUPABASE CREDENTIALS ======
     const SUPABASE_URL = "https://lgsjinlfsltytzjfbjsk.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_nSeLKIzei7SQW90HiuoSJg_g39WafpP";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -1923,6 +2064,8 @@
     let allOrdersData = [];
     let allAdminsData = [];
     let allUsersData = [];
+    let allStudentsData = [];
+    let userAdminsData = [];
     let allAdminMessagesData = [];
     let unreadAdminMsgCount = 0;
     let pendingServicesCount = 0;
@@ -1934,6 +2077,7 @@
     let activeOrderToComplete = null;
     let activeOrderToNotify = null;
     let activeUserForPassReset = null;
+    let activeStudentForPassReset = null;
     let activeAdminForPassReset = null;
     let activeAdminForEdit = null;
     let activeServiceForEdit = null;
@@ -1981,6 +2125,8 @@
       allOrdersData = [];
       allAdminsData = [];
       allUsersData = [];
+      allStudentsData = [];
+      userAdminsData = [];
       allAdminMessagesData = [];
       unreadAdminMsgCount = 0;
       pendingServicesCount = 0;
@@ -1991,6 +2137,7 @@
       activeOrderToComplete = null;
       activeOrderToNotify = null;
       activeUserForPassReset = null;
+      activeStudentForPassReset = null;
       activeAdminForPassReset = null;
       activeAdminForEdit = null;
       activeServiceForEdit = null;
@@ -2209,22 +2356,38 @@
       listEl.innerHTML = filtered.map(sub => {
         const isGraded = sub.grade && sub.grade !== 'Pending';
         const dateStr = new Date(sub.created_at).toLocaleDateString();
+        const safeSubId = esc(sub.id).replace(/'/g, "\\'");
+
+        const deleteBtnHtml = (isGraded && isCurrentAdminSuper)
+          ? `<button type="button" class="btn btn-danger btn-xs" onclick="confirmDeleteCompletedAssignment('${safeSubId}')">
+               ${icon('trash-2')} Delete Completed
+             </button>`
+          : '';
+
         return `
           <div class="card" style="margin-bottom:0; border-top:4px solid ${isGraded ? '#16a34a' : '#f59e0b'};">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
               <div>
-                <h3 style="margin:0; font-size:17px; color:#111827;">${esc(sub.title)}</h3>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <h3 style="margin:0; font-size:17px; color:#111827;">${esc(sub.title)}</h3>
+                  <span class="badge ${isGraded ? 'badge-completed' : 'badge-pending'}">
+                    ${isGraded ? `${icon('check-circle')} Graded (${esc(sub.grade)})` : `${icon('clock')} Pending Review`}
+                  </span>
+                </div>
                 <p style="margin:4px 0 0; font-size:13px; color:#4b5563;">
                   Submitted by <strong>${esc(sub.student_name)}</strong> (${esc(sub.student_email)}) on ${dateStr}
                 </p>
               </div>
-              <a href="${esc(sub.file_url)}" target="_blank" rel="noopener"
-                 style="padding:8px 14px; background:#dbeafe; color:#1d4ed8; border-radius:6px; font-weight:600; font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
-                ${icon('paperclip')} Open File (${esc(sub.file_name)})
-              </a>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <a href="${esc(sub.file_url)}" target="_blank" rel="noopener"
+                   style="padding:7px 12px; background:#dbeafe; color:#1d4ed8; border-radius:6px; font-weight:600; font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                  ${icon('paperclip')} Open File (${esc(sub.file_name)})
+                </a>
+                ${deleteBtnHtml}
+              </div>
             </div>
 
-            <form onsubmit="handleTeacherGrade(event, '${esc(sub.id)}')" style="display:flex; flex-wrap:wrap; gap:12px; background:#f9fafb; padding:14px; border-radius:6px; border:1px solid #e5e7eb;">
+            <form onsubmit="handleTeacherGrade(event, '${safeSubId}')" style="display:flex; flex-wrap:wrap; gap:12px; background:#f9fafb; padding:14px; border-radius:6px; border:1px solid #e5e7eb;">
               <div style="flex:1; min-width:220px;">
                 <label>Teacher Feedback</label>
                 <textarea name="feedback" required rows="3" placeholder="Write feedback for the student..." style="margin-bottom:0;">${esc(sub.feedback || '')}</textarea>
@@ -2276,6 +2439,32 @@
 
           showMessageModal('Saved', 'Grade and feedback saved!', 'check-circle');
           loadAssignmentPortal();
+        }
+      });
+    }
+
+    function confirmDeleteCompletedAssignment(submissionId) {
+      if (!isCurrentAdminSuper) return;
+      const sub = allAssignmentsCache.find(s => String(s.id) === String(submissionId));
+      const label = sub ? `"${sub.title}" by ${sub.student_name}` : 'this completed assignment';
+
+      showConfirmModal({
+        title: 'Delete Completed Assignment',
+        message: `Are you sure you want to permanently delete completed assignment ${label}?`,
+        iconName: 'trash-2',
+        yesBtnClass: 'btn-danger',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('delete_completed_assignment_admin', {
+            p_admin_email: loggedInEmail,
+            p_submission_id: submissionId
+          });
+
+          if (!error && res && res.success) {
+            showMessageModal('Assignment Deleted', res.message || 'Completed assignment deleted.', 'trash-2');
+            loadAssignmentPortal();
+          } else {
+            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to delete completed assignment.', 'alert-triangle');
+          }
         }
       });
     }
@@ -2417,6 +2606,7 @@
       const servicesActionBtn = document.getElementById('services-header-action-btn');
       const servicesSubtitle = document.getElementById('services-subtitle');
       const manageUsersNavItem = document.getElementById('nav-item-manage-users');
+      const manageStudentsNavItem = document.getElementById('nav-item-manage-students');
       const adminAssignNavItem = document.getElementById('nav-item-admin-assignments');
 
       menuGuest.classList.add('hidden');
@@ -2425,6 +2615,7 @@
       menuAdmin.classList.add('hidden');
       logoutFooter.classList.add('hidden');
       if (manageUsersNavItem) manageUsersNavItem.classList.add('hidden');
+      if (manageStudentsNavItem) manageStudentsNavItem.classList.add('hidden');
       if (adminAssignNavItem) adminAssignNavItem.classList.add('hidden');
 
       if (currentRole === 'student') {
@@ -2454,6 +2645,7 @@
         subtitle.innerText = isCurrentAdminSuper ? 'Super Admin' : 'Administrator';
         if (isCurrentAdminSuper) {
           if (manageUsersNavItem) manageUsersNavItem.classList.remove('hidden');
+          if (manageStudentsNavItem) manageStudentsNavItem.classList.remove('hidden');
           if (adminAssignNavItem) adminAssignNavItem.classList.remove('hidden');
         }
       } else {
@@ -2472,8 +2664,8 @@
     function hideAllViews() {
       [
         'view-home', 'view-about', 'view-services', 'view-book', 'view-contact',
-        'auth-view', 'view-change-password', 'user-dashboard-view', 'admin-view',
-        'section-assignment-portal'
+        'auth-view', 'view-change-password', 'user-dashboard-view', 'user-admins-view',
+        'admin-view', 'section-assignment-portal'
       ].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
@@ -2536,9 +2728,11 @@
 
       if (currentRole === 'admin') {
         document.getElementById('admin-view').classList.remove('hidden');
-        const validAdminSections = ['admin-orders', 'admin-messages', 'admin-services', 'admin-users', 'admin-admins'];
+        const validAdminSections = ['admin-orders', 'admin-messages', 'admin-services', 'admin-users', 'admin-students', 'admin-admins'];
         let section = validAdminSections.includes(page) ? page : 'admin-orders';
-        if (section === 'admin-users' && !isCurrentAdminSuper) section = 'admin-orders';
+        if ((section === 'admin-users' || section === 'admin-students') && !isCurrentAdminSuper) {
+          section = 'admin-orders';
+        }
         switchAdminSection(section);
 
         document.getElementById('order-search').value = '';
@@ -2569,6 +2763,10 @@
           document.getElementById('user-dashboard-view').classList.remove('hidden');
           setActiveNavButton('nav-user-dash-btn');
           refreshUserDashboard(false);
+        } else if (page === 'user-admins') {
+          document.getElementById('user-admins-view').classList.remove('hidden');
+          setActiveNavButton('nav-user-admins-btn');
+          loadUserAdmins(false);
         } else {
           document.getElementById('view-services').classList.remove('hidden');
           setActiveNavButton('nav-user-services-btn');
@@ -2809,7 +3007,7 @@
       document.getElementById('forgot-modal').classList.add('hidden');
     }
 
-    // ========== CUSTOMER SERVICES ==========
+    // ========== CUSTOMER SERVICES & ADMIN CONTACT DISPLAY ==========
     async function loadCustomerServices(showLoader = true) {
       if (showLoader) {
         const loadingHtml = '<div class="card">Loading services...</div>';
@@ -2832,6 +3030,27 @@
       return String(str || '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;')
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatAdminAddedByLabel(addedBy) {
+      if (!addedBy) return '';
+      return String(addedBy).replace(/\s*\([^)]*\)\s*$/, '').trim() || addedBy;
+    }
+
+    function buildServiceAdminContactHtml(service) {
+      if (!service) return '';
+      const adminLabel = formatAdminAddedByLabel(service.addedBy);
+      const phone = (service.addedByPhone || '').trim();
+      if (!adminLabel && !phone) return '';
+
+      const phoneHtml = phone
+        ? `<span>${icon('phone')} Contact: <a href="tel:${esc(phone)}">${esc(phone)}</a></span>`
+        : '';
+      const adminHtml = adminLabel
+        ? `<span>${icon('shield')} Added by: <strong>${esc(adminLabel)}</strong></span>`
+        : '';
+
+      return `<div class="service-admin-contact">${adminHtml}${phoneHtml}</div>`;
     }
 
     function renderServices(services) {
@@ -2862,6 +3081,8 @@
           docTag = `<div style="margin-bottom:8px;"><span class="badge badge-doc">${icon('file-text')} Document Upload</span></div>`;
         }
 
+        const adminContactHtml = buildServiceAdminContactHtml(s);
+
         const cardHtml = `
           <div class="service-card">
             <div>
@@ -2870,6 +3091,7 @@
               <p style="color:#5f6368; font-size:14px; line-height:1.5; margin:0;">
                 ${esc(s.description || 'Professional service tailored to your needs.')}
               </p>
+              ${adminContactHtml}
             </div>
             <div>
               <div class="price">TZS ${Number(s.price).toLocaleString()}</div>
@@ -2880,7 +3102,8 @@
 
         catalogGrid.innerHTML += cardHtml;
         if (index < 3) featuredGrid.innerHTML += cardHtml;
-        select.innerHTML += `<option value="${index}">${esc(s.name)} - TZS ${Number(s.price).toLocaleString()}</option>`;
+        const phoneSuffix = s.addedByPhone ? ` (${s.addedByPhone})` : '';
+        select.innerHTML += `<option value="${index}">${esc(s.name)} - TZS ${Number(s.price).toLocaleString()}${esc(phoneSuffix)}</option>`;
       });
 
       const validIndex = selectedServiceIndex < servicesData.length ? selectedServiceIndex : 0;
@@ -2892,8 +3115,21 @@
     function updateBookingDocUploadVisibility() {
       const wrapper = document.getElementById('book-docs-wrapper');
       const helper = document.getElementById('book-docs-helper-text');
-      if (!wrapper) return;
+      const contactBox = document.getElementById('book-service-admin-contact');
       const service = servicesData[selectedServiceIndex];
+
+      if (contactBox) {
+        const contactHtml = buildServiceAdminContactHtml(service);
+        if (contactHtml) {
+          contactBox.innerHTML = contactHtml;
+          contactBox.classList.remove('hidden');
+        } else {
+          contactBox.innerHTML = '';
+          contactBox.classList.add('hidden');
+        }
+      }
+
+      if (!wrapper) return;
       if (service && service.requiresDocs) {
         wrapper.classList.remove('hidden');
         if (helper) {
@@ -3078,7 +3314,6 @@
           return;
         }
 
-        // Allow Super Admin to enter Teacher Grading Desk from here as well
         const { data: admRes, error: admErr } = await db.rpc('login_user_or_admin', {
           p_email: email,
           p_password: pass
@@ -3149,7 +3384,7 @@
         return;
       }
 
-      // 3. Fallback: if a Student logs in on the main tab, still isolate them strictly to the Assignment Portal
+      // 3. Fallback: if a Student logs in on the main tab, isolate them strictly to the Assignment Portal
       const { data: fallbackStu, error: fallbackStuErr } = await db.rpc('login_student', {
         p_email: email,
         p_password: pass
@@ -3265,7 +3500,7 @@
       }
     }
 
-    // ========== USER DASHBOARD ==========
+    // ========== USER DASHBOARD & USER ADMINS DIRECTORY ==========
     async function refreshUserDashboard(silent = false) {
       if (!loggedInEmail || currentRole !== 'user') return;
       const btn = document.getElementById('user-refresh-btn');
@@ -3390,10 +3625,82 @@
       });
     }
 
+    async function loadUserAdmins(silent = false) {
+      if (!loggedInEmail || currentRole !== 'user') return;
+      const btn = document.getElementById('user-admins-refresh-btn');
+      const tbody = document.getElementById('user-admins-tbody');
+
+      if (!silent && btn) {
+        btn.disabled = true;
+        btn.innerText = 'Loading...';
+      }
+      if (tbody && !silent) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#666;">Loading administrators...</td></tr>';
+      }
+
+      const { data: res, error } = await db.rpc('get_admins_for_user', {
+        p_user_email: loggedInEmail
+      });
+
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `${icon('refresh-cw')} Refresh`;
+      }
+
+      if (error || !res || !res.success) {
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#d93025;">${esc((res && res.message) || (error && error.message) || 'Failed to load administrators.')}</td></tr>`;
+        }
+        return;
+      }
+
+      userAdminsData = Array.isArray(res.admins) ? res.admins : [];
+      renderUserAdminsTable(userAdminsData);
+    }
+
+    function renderUserAdminsTable(admins) {
+      const tbody = document.getElementById('user-admins-tbody');
+      if (!tbody) return;
+
+      if (!admins || admins.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#666;">No active administrators available right now.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = admins.map(a => {
+        const roleBadgeHtml = a.isSuperAdmin
+          ? `<span class="badge badge-super-admin">${icon('crown')} Super Admin</span>`
+          : `<span class="badge badge-admin">${icon('shield')} Admin</span>`;
+
+        const phoneHtml = (a.phone && a.phone.trim())
+          ? `<a href="tel:${esc(a.phone.trim())}" style="color:#1a73e8; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">${icon('phone')} ${esc(a.phone.trim())}</a>`
+          : '<span style="color:#888;">—</span>';
+
+        const emailHtml = a.email
+          ? `<a href="mailto:${esc(a.email)}" style="color:#334155; text-decoration:none;">${esc(a.email)}</a>`
+          : '—';
+
+        const dutiesHtml = renderDutyBadgesHtml(a.allowedDuties, Boolean(a.isSuperAdmin));
+
+        return `
+          <tr>
+            <td><strong>${esc(a.name)}</strong></td>
+            <td>${roleBadgeHtml}</td>
+            <td>${phoneHtml}</td>
+            <td>${emailHtml}</td>
+            <td>${dutiesHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     // ========== ADMIN SECTIONS & DASHBOARD ==========
     function switchAdminSection(section) {
-      ['dash-tab-orders', 'dash-tab-messages', 'dash-tab-services', 'dash-tab-users', 'dash-tab-admins', 'admin-kpi-grid']
-        .forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['dash-tab-orders', 'dash-tab-messages', 'dash-tab-services', 'dash-tab-users', 'dash-tab-students', 'dash-tab-admins', 'admin-kpi-grid']
+        .forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
 
       const titleEl = document.getElementById('admin-section-title');
 
@@ -3414,6 +3721,10 @@
         document.getElementById('dash-tab-users').classList.remove('hidden');
         titleEl.innerText = 'Manage Users';
         setActiveNavButton('nav-admin-users-btn');
+      } else if (section === 'admin-students' && isCurrentAdminSuper) {
+        document.getElementById('dash-tab-students').classList.remove('hidden');
+        titleEl.innerText = 'Manage Students';
+        setActiveNavButton('nav-admin-students-btn');
       } else if (section === 'admin-admins') {
         document.getElementById('dash-tab-admins').classList.remove('hidden');
         titleEl.innerText = 'Manage Admins';
@@ -3457,13 +3768,20 @@
       }
 
       const { data: res } = await db.rpc('get_admin_dashboard_data', { p_admin_email: loggedInEmail });
+
+      if (res && res.success && res.role === 'admin') {
+        if (res.isSuperAdmin) {
+          const { data: stuRes } = await db.rpc('get_all_students_admin', { p_admin_email: loggedInEmail });
+          if (stuRes && stuRes.success) {
+            allStudentsData = stuRes.students || [];
+          }
+        }
+        renderAdminDashboard(res);
+      }
+
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = `${icon('refresh-cw')} Refresh`;
-      }
-
-      if (res && res.success && res.role === 'admin') {
-        renderAdminDashboard(res);
       }
     }
 
@@ -3527,6 +3845,7 @@
       if (isCurrentAdminSuper) {
         allUsersData = data.users || [];
         renderUsersTable();
+        renderStudentsTable();
       }
 
       allAdminMessagesData = data.adminMessages || [];
@@ -4141,6 +4460,10 @@
           actionBtns.push(`<button class="btn btn-danger btn-xs" onclick="confirmDeleteService(${s.rowIndex})">${icon('trash-2')} Delete</button>`);
         }
 
+        const phoneLineHtml = (s.addedByPhone && s.addedByPhone.trim())
+          ? `<div style="margin-top:3px;"><a href="tel:${esc(s.addedByPhone.trim())}" style="color:#1a73e8; font-weight:600; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">${icon('phone')} ${esc(s.addedByPhone.trim())}</a></div>`
+          : '';
+
         tbody.innerHTML += `
           <tr>
             <td><strong>${esc(s.name)}</strong></td>
@@ -4148,7 +4471,7 @@
             <td>TZS ${Number(s.price).toLocaleString()}</td>
             <td>${docSettingHtml}</td>
             <td>${approvalBadgeHtml}</td>
-            <td><small style="color:#5f6368;">${esc(s.addedBy || '—')}</small></td>
+            <td><small style="color:#5f6368;">${esc(s.addedBy || '—')}</small>${phoneLineHtml}</td>
             <td style="white-space:nowrap;"><div style="display:flex; flex-wrap:wrap; gap:5px;">${actionBtns.length > 0 ? actionBtns.join('') : '<span style="color:#888;">—</span>'}</div></td>
           </tr>
         `;
@@ -4166,6 +4489,7 @@
       document.getElementById('edit-service-summary').innerHTML = `${addedByText}Status: <strong>${esc(statusText)}</strong>`;
       document.getElementById('edit-srv-name-input').value = srv.name || '';
       document.getElementById('edit-srv-desc-input').value = srv.description || '';
+      document.getElementById('edit-srv-phone-input').value = srv.addedByPhone || '';
       document.getElementById('edit-srv-price-input').value = Number(srv.price) || 0;
       document.getElementById('edit-srv-doc-mode-input').value = getServiceDocModeValue(srv);
       document.getElementById('edit-service-modal').classList.remove('hidden');
@@ -4182,6 +4506,7 @@
 
       const newName = document.getElementById('edit-srv-name-input').value.trim();
       const newDesc = document.getElementById('edit-srv-desc-input').value.trim();
+      const newPhone = document.getElementById('edit-srv-phone-input').value.trim();
       const newPrice = Number(document.getElementById('edit-srv-price-input').value);
       const docMode = document.getElementById('edit-srv-doc-mode-input').value;
       const targetRowIndex = activeServiceForEdit.rowIndex;
@@ -4204,7 +4529,8 @@
             p_price: newPrice,
             p_requires_docs: requiresDocs,
             p_needs_correction: needsCorrection,
-            p_admin_email: loggedInEmail
+            p_admin_email: loggedInEmail,
+            p_admin_phone: newPhone
           });
 
           btn.disabled = false;
@@ -4289,7 +4615,8 @@
             p_price: Number(document.getElementById('new-srv-price').value),
             p_requires_docs: requiresDocs,
             p_needs_correction: needsCorrection,
-            p_admin_email: loggedInEmail
+            p_admin_email: loggedInEmail,
+            p_admin_phone: document.getElementById('new-srv-phone').value.trim()
           });
 
           btn.disabled = false;
@@ -4499,6 +4826,154 @@
       });
     }
 
+    // ========== MANAGE STUDENTS (SUPER ADMIN) ==========
+    function renderStudentsTable() {
+      const tbody = document.getElementById('admin-students-tbody');
+      if (!tbody) return;
+
+      const list = allStudentsData || [];
+      document.getElementById('students-stat-total').innerText = list.length;
+      document.getElementById('students-stat-active').innerText = list.filter(st => st.status === 'Active').length;
+      document.getElementById('students-stat-suspended').innerText = list.filter(st => st.status === 'Suspended').length;
+
+      const query = (document.getElementById('student-search-input').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('student-status-filter').value;
+
+      const filtered = list.filter(st => {
+        const matchesStatus = statusFilter === 'ALL' || st.status === statusFilter;
+        const matchesQuery = !query || st.email.toLowerCase().includes(query) || (st.name && st.name.toLowerCase().includes(query));
+        return matchesStatus && matchesQuery;
+      });
+
+      tbody.innerHTML = '';
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#666;">No matching students found</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(st => {
+        const originalIdx = allStudentsData.indexOf(st);
+        const isSuspended = st.status === 'Suspended';
+        const statusBadge = isSuspended
+          ? `<span class="badge badge-cancelled">Suspended</span>`
+          : `<span class="badge badge-completed">Active</span>`;
+        const toggleBtn = isSuspended
+          ? `<button class="btn btn-success btn-xs" onclick="confirmToggleStudentStatus(${originalIdx}, 'Active')">Activate</button>`
+          : `<button class="btn btn-warning btn-xs" onclick="confirmToggleStudentStatus(${originalIdx}, 'Suspended')">Suspend</button>`;
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${esc(st.name || '—')}</strong></td>
+            <td>${esc(st.email)}</td>
+            <td>${esc(st.createdAt || '—')}</td>
+            <td><strong>${Number(st.submissionCount) || 0}</strong></td>
+            <td>${statusBadge}</td>
+            <td style="white-space:nowrap;">
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                ${toggleBtn}
+                <button class="btn btn-outline btn-xs" onclick="openResetStudentPassModal(${originalIdx})">${icon('key')} Reset Password</button>
+                <button class="btn btn-danger btn-xs" onclick="confirmDeleteStudent(${originalIdx})">${icon('trash-2')} Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function confirmToggleStudentStatus(idx, targetStatus) {
+      if (!isCurrentAdminSuper) return;
+      const student = allStudentsData[idx];
+      if (!student) return;
+      const isSuspending = targetStatus === 'Suspended';
+
+      showConfirmModal({
+        title: isSuspending ? 'Suspend Student' : 'Activate Student',
+        message: isSuspending
+          ? `Suspend student "${student.name || student.email}" (${student.email})?`
+          : `Re-activate student "${student.name || student.email}" (${student.email})?`,
+        iconName: isSuspending ? 'alert-triangle' : 'check-circle',
+        yesBtnClass: isSuspending ? 'btn-warning' : 'btn-success',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('toggle_student_status', {
+            p_student_id: student.rowIndex,
+            p_new_status: targetStatus,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) {
+            showMessageModal('Student Status Updated', res.message, 'check-circle');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to update student status.', 'alert-triangle');
+          }
+        }
+      });
+    }
+
+    function openResetStudentPassModal(idx) {
+      if (!isCurrentAdminSuper) return;
+      const student = allStudentsData[idx];
+      if (!student) return;
+      activeStudentForPassReset = student;
+      document.getElementById('reset-student-pass-summary').innerText = `Set a new password for ${student.name || student.email} (${student.email}):`;
+      document.getElementById('admin-new-student-pass-input').value = '';
+      document.getElementById('reset-student-pass-modal').classList.remove('hidden');
+    }
+
+    function closeResetStudentPassModal() {
+      activeStudentForPassReset = null;
+      document.getElementById('reset-student-pass-modal').classList.add('hidden');
+    }
+
+    async function submitAdminResetStudentPassword(e) {
+      e.preventDefault();
+      if (!isCurrentAdminSuper || !activeStudentForPassReset) return;
+      const newPass = document.getElementById('admin-new-student-pass-input').value;
+      const btn = document.getElementById('admin-reset-student-pass-btn');
+      btn.disabled = true;
+      btn.innerText = 'Updating...';
+
+      const { data: res, error } = await db.rpc('admin_reset_student_password', {
+        p_student_id: activeStudentForPassReset.rowIndex,
+        p_new_password: newPass,
+        p_admin_email: loggedInEmail
+      });
+
+      btn.disabled = false;
+      btn.innerText = 'Update Password';
+      closeResetStudentPassModal();
+
+      if (!error && res && res.success) {
+        showMessageModal('Password Updated', res.message, 'check-circle');
+      } else {
+        showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to reset student password.', 'alert-triangle');
+      }
+    }
+
+    function confirmDeleteStudent(idx) {
+      if (!isCurrentAdminSuper) return;
+      const student = allStudentsData[idx];
+      if (!student) return;
+
+      showConfirmModal({
+        title: 'Delete Student',
+        message: `Are you sure you want to permanently delete student "${student.name || student.email}" (${student.email})?`,
+        iconName: 'trash-2',
+        yesBtnClass: 'btn-danger',
+        onYes: async () => {
+          const { data: res, error } = await db.rpc('delete_student_account', {
+            p_student_id: student.rowIndex,
+            p_admin_email: loggedInEmail
+          });
+          if (!error && res && res.success) {
+            showMessageModal('Student Deleted', res.message, 'trash-2');
+            refreshAdminData(true);
+          } else {
+            showMessageModal('Error', (res && res.message) || (error && error.message) || 'Failed to delete student.', 'alert-triangle');
+          }
+        }
+      });
+    }
+
     // ========== MANAGE ADMINS & DUTY ROLES ==========
     function getCheckedDuties(checkboxName) {
       return Array.from(document.querySelectorAll(`input[name="${checkboxName}"]:checked`)).map(cb => cb.value);
@@ -4523,7 +4998,7 @@
       }
 
       if (!admins || admins.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#666;">No admins found</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#666;">No admins found</td></tr>`;
         return;
       }
 
@@ -4535,6 +5010,10 @@
         const roleBadgeHtml = a.isSuperAdmin
           ? `<span class="badge badge-super-admin">${icon('crown')} Super Admin</span>`
           : `<span class="badge badge-admin">${icon('shield')} Admin</span>`;
+
+        const phoneHtml = (a.phone && a.phone.trim())
+          ? `<a href="tel:${esc(a.phone.trim())}" style="color:#1a73e8; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">${icon('phone')} ${esc(a.phone.trim())}</a>`
+          : '<span style="color:#888;">—</span>';
 
         let dutiesCellHtml = '';
         if (a.isSuperAdmin) {
@@ -4583,6 +5062,7 @@
           <tr>
             <td><strong>${esc(a.name)}</strong></td>
             <td>${esc(a.email)}</td>
+            <td>${phoneHtml}</td>
             <td>${roleBadgeHtml}</td>
             <td>${dutiesCellHtml}</td>
             <td>${statusBadgeHtml}</td>
@@ -4660,6 +5140,7 @@
       document.getElementById('edit-admin-summary').innerText = `Update details and order duties for ${admin.name}:`;
       document.getElementById('edit-admin-name-input').value = admin.name;
       document.getElementById('edit-admin-email-input').value = admin.email;
+      document.getElementById('edit-admin-phone-input').value = admin.phone || '';
       const allowed = Array.isArray(admin.allowedDuties) ? admin.allowedDuties : [];
       document.querySelectorAll('input[name="edit-admin-duty"]').forEach(cb => {
         cb.checked = allowed.includes(cb.value);
@@ -4684,7 +5165,8 @@
         p_new_name: document.getElementById('edit-admin-name-input').value.trim(),
         p_new_email: document.getElementById('edit-admin-email-input').value.trim(),
         p_new_duties: getCheckedDuties('edit-admin-duty'),
-        p_admin_email: loggedInEmail
+        p_admin_email: loggedInEmail,
+        p_new_phone: document.getElementById('edit-admin-phone-input').value.trim()
       });
 
       btn.disabled = false;
@@ -4761,7 +5243,8 @@
             p_email: document.getElementById('new-admin-email').value.trim(),
             p_password: document.getElementById('new-admin-pass').value,
             p_duties: selectedDuties,
-            p_admin_email: loggedInEmail
+            p_admin_email: loggedInEmail,
+            p_phone: document.getElementById('new-admin-phone').value.trim()
           });
 
           btn.disabled = false;
