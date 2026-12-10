@@ -5254,11 +5254,12 @@
             showMessageModal('Admin Registered', res.message, 'check-circle');
             refreshAdminData(true);
           } else {
-            showMessageModal('Error', (res && res.message) || 'Failed to register admin.', 'alert-triangle');
+            showMessageModal(
+              'Error',
+              (res && res.message) || (error && error.message) || 'Failed to register admin.',
+              'alert-triangle'
+            );
           }
-        }
-      });
-    }
 
     function confirmDeleteAdmin(index) {
       if (!isCurrentAdminSuper) return;
