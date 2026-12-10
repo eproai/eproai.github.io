@@ -7,19 +7,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
-    .hidden {
-  display: none !important;
-}
-
-#sidebar-overlay {
-  display: none;
-  pointer-events: none;
-}
-
-#sidebar-overlay.open {
-  display: block;
-  pointer-events: auto;
-}
     :root {
       --navy-dark: #0a192f;
       --navy-mid: #112240;
@@ -5267,12 +5254,11 @@
             showMessageModal('Admin Registered', res.message, 'check-circle');
             refreshAdminData(true);
           } else {
-            showMessageModal(
-              'Error',
-              (res && res.message) || (error && error.message) || 'Failed to register admin.',
-              'alert-triangle'
-            );
+            showMessageModal('Error', (res && res.message) || 'Failed to register admin.', 'alert-triangle');
           }
+        }
+      });
+    }
 
     function confirmDeleteAdmin(index) {
       if (!isCurrentAdminSuper) return;
