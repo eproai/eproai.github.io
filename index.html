@@ -852,6 +852,18 @@
         padding: 74px 16px 28px;
       }
     }
+    /* ... keep all your existing CSS rules above ... */
+
+    main {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    main > footer {
+      margin-top: auto !important;
+    }
+  
   </style>
 </head>
 <body>
@@ -1726,6 +1738,10 @@
         <div id="teacher-submissions-list" style="display:flex; flex-direction:column; gap:16px;"></div>
       </div>
     </section>
+    <footer style="margin-top: 40px; padding: 16px 0; border-top: 1px solid #e2e8f0; text-align: center; color: #5f6368; font-size: 13px;">
+      &copy; © eproai 2026. All rights reserved.
+    </footer>
+
 
   </main>
 
